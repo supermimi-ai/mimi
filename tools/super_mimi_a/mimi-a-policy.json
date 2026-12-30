@@ -1,0 +1,12 @@
+{
+  "prices": {
+    "one": 3,
+    "rule": 7,
+    "dir": 5
+  },
+  "permissions": {
+    "same_parent": true,
+    "coverage_unsupported": true,
+    "coverage_unparsed_python": false
+  }
+}

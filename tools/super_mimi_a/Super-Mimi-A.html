@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-2hgt9FAytxigpKMTl5F4UxnI8dSk6jr+nMWwvAShjb8='; style-src 'unsafe-inline'; form-action 'none'; object-src 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Super Mimi A · Offline review planner</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#173640;background:#f4f4ee;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1140px;margin:auto;padding:0 28px 45px}header,.row,.actions{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header{height:74px;border-bottom:1px solid #c9d4cf}header strong{font-size:19px;letter-spacing:-.4px}b.logo{display:inline-block;background:#0d655e;color:white;border-radius:7px;padding:0 9px;margin-left:4px}small,.muted,footer{color:#50656c;font-size:13px}
+h1{font-size:clamp(26px,4vw,40px);margin:23px 0 3px;line-height:1.4;letter-spacing:-.8px}p{margin:4px 0 12px}h2{font-size:19px;margin:0}h3{font-size:16px;margin:14px 0 6px}
+button,input,select{font:inherit;color:inherit}button,select,input[type=number]{border:1px solid #b8cbc6;background:white;border-radius:7px;padding:7px 13px;font-size:14px;cursor:pointer}
+button:hover,.drop:hover,.over{border-color:#18645e;background:#e7f4ee}button:disabled{opacity:.55;cursor:default}button.primary{color:white;background:#08685d;border-color:#08685d}button.primary:hover{background:#074940}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:17px 0 10px}.drop{display:block;min-width:0;width:100%;text-align:left;padding:15px 20px;border:1px dashed #83a79e;border-radius:12px} .drop b,.drop small{display:block;overflow-wrap:anywhere}.drop b{font-size:16px}
+.status{font-size:13px;color:#426361}.actions{justify-content:flex-start;gap:7px}#error{color:#962d1c;background:#ffe3d9;padding:10px;margin:10px 0;border-radius:6px}
+.hero{background:#11383e;color:white;padding:21px 25px;border-radius:15px;margin:18px 0 15px}#transition{font-family:Consolas,monospace;color:#ffce89;font-size:16px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);margin:14px 0 5px;gap:8px}.nums>div{border-left:1px solid #416269;padding-left:18px}.nums>div:first-child{border:none;padding:0}
+.nums b{display:block;font-size:36px;line-height:1.25;font-variant-numeric:tabular-nums}.nums span,.hero p{font-size:13px;color:#d1e5df}.hero p{margin:15px 0 0}.teal{color:#8be3cd}
+.layout{display:grid;grid-template-columns: minmax(0,1.55fr) minmax(0,1fr);gap:14px}
+.panel{background:white;border:1px solid #dae1dc;border-radius:13px;padding:19px;min-width:0}.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.prices input{margin-top:5px;width:100%;padding:7px}.prices label{font-size:13px}.prices input:invalid{border-color:#b23424}
+select{width:100%;min-width:0;margin:5px 0 11px}input[type=checkbox]{accent-color:#08685d;width:16px;height:16px;vertical-align:middle}
+.money{display:flex;align-items:end;justify-content:space-between;gap:5px;margin-top:13px}.money b{font-size:25px}.track{height:7px;background:#eef1ee;border-radius:7px}.bar{background:#188679;height:100%;border-radius:7px}.costly{background:#d2863f}
+#delta{color:#874413;margin:13px 0 0;font-weight:600}#plan,#note{overflow-wrap:anywhere}#plan{max-height:205px;overflow:auto;font-size:14px}#plan div{padding:4px 0;border-bottom:1px solid #e8eeea}
+#ledger{margin-top:15px}.scroll{max-height:480px;overflow:auto}table{border-collapse:collapse;width:100%;text-align:left;font:13px/1.65 Consolas,monospace;table-layout:fixed}td,th{padding:9px 6px;border-bottom:1px solid #e4e9e6;word-break:break-word;overflow-wrap:anywhere}th{position:sticky;top:0;background:#f4f7f5}th:first-child{width:85px}th:last-child{width:28%}td:first-child{color:#0d695c}tr.gone td{color:#746d65}
+details{margin:13px 0}summary{cursor:pointer;color:#135e5c;font-weight:600}code{font-size:13px;overflow-wrap:anywhere}footer{margin-top:16px}#source{overflow-wrap:anywhere}#decision{font-size:16px;font-weight:bold}#receipt{margin-top:12px} [hidden]{display:none!important}
+@media(max-width:720px){main{padding:0 14px 25px}header{height:auto;padding:14px 0}.layout,.pair{grid-template-columns:1fr}.nums{grid-template-columns:1fr 1fr;gap:15px}.nums>div:nth-child(3){border:0;padding:0}.hero,.panel{padding:15px}.drop{padding:11px}.nums b{font-size:29px}th:first-child{width:56px}.prices{gap:5px}.prices label{font-size:12px}.pair{gap:8px}table{font-size:12px}}
+</style>
+<style>
+body{font-family:"Segoe UI",Arial,sans-serif;line-height:1.5}main{max-width:1170px}header{height:64px}
+h1{letter-spacing:-1.2px;margin-top:18px}h2{font-size:20px;letter-spacing:-.45px}button{font-weight:600}
+header small{color:#135e5c;font-size:12px;letter-spacing:1.1px;font-weight:650}
+header small:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#238068;margin-right:8px}
+.drop b{font:600 15px/1.45 Consolas,monospace;margin-top:4px}
+.drop small{font-weight:600}#source{flex:1;min-width:235px}.row #source{font-size:14px}
+.hero{margin:14px 0;padding:19px 23px}.hero p{margin-top:12px}.nums{margin:10px 0 0}
+.layout{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.panel{padding:20px 23px}
+.policy{display:flex;align-items:flex-start;gap:9px;cursor:pointer;margin-top:7px;padding:9px 10px;border:1px solid #d7e0dc;border-radius:8px}
+.policy:has(input:checked){background:#eff7f3;border-color:#b2d2c5}.policy input{flex:none;margin:4px 2px 0 0}
+.policy strong{font-size:14px}.policy span{min-width:0;overflow-wrap:anywhere}.policy small{display:block;font-size:13px;line-height:1.4}
+.prices input{cursor:text}.prices{margin:9px 0 13px}.prices label{font-weight:600}
+#lock{font-size:13px}#receipt{margin:0}.buttons{margin-top:16px}#delta{padding:9px 12px;background:#fcf1df;border-radius:7px}
+#plan div{padding:6px 0}#plan{max-height:200px}
+#plan div:last-child{border-bottom:0}#why{font-size:14px;margin:11px 0}#why p{overflow-wrap:anywhere}
+td{white-space:pre-wrap}th:first-child{width:125px}.tag{color:#0d695c;font:600 11px/1.3 Consolas,monospace;letter-spacing:1px}
+#note{line-height:1.4}#transition{font-weight:600}#bounds{margin:8px 0}
+:focus-visible{outline:3px solid #c07326;outline-offset:3px}footer{border-top:1px solid #c9d4cf;padding:14px 0}
+@media(max-width:760px){.layout,.pair{grid-template-columns:minmax(0,1fr)}.hero,.panel{padding:14px}header{gap:7px;height:auto;padding:15px 0}header small{font-size:10px}.nums{grid-template-columns:1fr 1fr}.nums>div:nth-child(3){border:0;padding-left:0}h1{font-size:27px}#decision{font-size:14px}.actions{gap:5px}button{font-size:13px;padding:7px 10px}th:first-child{width:72px}table{font-size:12px}td,th{padding:7px 3px}#source{min-width:100%}.prices label{font-size:12px}.drop b{font-size:14px}}
+@media(max-width:550px){
+ h1{text-wrap:balance}
+ .scroll{max-height:600px}
+ table,tbody,tr,td{display:block;width:100%}
+ thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ tr{padding:9px 3px;border-bottom:1px solid #d7e0dc}
+ td{border:0;padding:1px 0}
+ td:first-child{font:600 12px/1.6 "Segoe UI",sans-serif}
+ td:nth-child(2){font-size:13px}
+ td:last-child{font:13px/1.5 "Segoe UI",sans-serif;color:#52656c}
+ td:last-child:before{content:"Action · "}
+}
+</style></head><body><main>
+<header><strong>Super Mimi <b class="logo">A</b></strong><small>OFFLINE REVIEW PLANNER</small></header>
+<h1>Two scan reports, one review plan</h1>
+<p>Compare two Mimi guard reports. Choose which items your team can review together and verify the lowest cost under those rules.</p>
+<div class="pair">
+<button class="drop" id="a"><small>01 &nbsp; Baseline &nbsp;·&nbsp; Choose or drop JSON</small><b id="an">Choose a file</b></button>
+<button class="drop" id="b"><small>02 &nbsp; Review target &nbsp;·&nbsp; Choose or drop JSON</small><b id="bn">Choose a file</b></button>
+</div>
+<input hidden type="file" id="pick0" accept=".json,application/json"><input hidden type="file" id="pick1" accept=".json,application/json">
+<div class="row"><span class="status" id="source" role="status"></span><div class="actions"><button id="swap">Swap reports</button><button id="reset">Clear</button><button id="demo">Load example</button></div></div>
+<div id="error" role="alert" hidden></div>
+<section id="result" hidden>
+<div class="hero"><div class="row"><span id="decision"></span><strong id="transition"></strong></div>
+<div class="nums"><div><b class="teal" id="all"></b><span>Target items</span></div><div><b id="added"></b><span>Target only</span></div><div><b id="same"></b><span>Same text, still in scope</span></div><div><b id="lost"></b><span>Baseline only</span></div></div>
+<p id="note"></p></div>
+<div class="layout" id="tools">
+<div class="panel">
+<div class="row"><h2>Review policy</h2><span class="tag" id="flag"></span></div>
+<p class="muted">Allow a batch only if one action covers every item in it. Importing your own files turns off all three options.</p>
+<label class="policy"><input type="checkbox" id="same_parent"><span><strong>Same immediate folder</strong><small>Group eligible items by parent folder, even across the two rules. Subfolders stay separate.</small></span></label>
+<label class="policy"><input type="checkbox" id="coverage_unsupported"><span><strong>Unsupported files across folders</strong><small>One batch for all eligible <code>coverage_unsupported</code> items.</small></span></label>
+<label class="policy"><input type="checkbox" id="coverage_unparsed_python"><span><strong>Unparsed Python across folders</strong><small>One batch for all eligible <code>coverage_unparsed_python</code> items. Off by default.</small></span></label>
+<h3>Cost per action <small>· hypothetical points</small></h3>
+<div class="prices"><label>Single item<input type="number" id="one" min="1" max="10000" step="1" value="3" required></label><label>Rule batch<input type="number" id="rule" min="1" max="10000" step="1" value="7" required></label><label>Folder batch<input type="number" id="dir" min="1" max="10000" step="1" value="5" required></label></div>
+<label for="lock"><strong>Already paid for one item?</strong></label><select id="lock"></select>
+<div class="muted">Lock a single review to include its nonrefundable cost in the total.</div></div>
+<div class="panel">
+<div class="row"><h2>Cost comparison</h2><span class="tag">POINTS</span></div>
+<div id="metrics" aria-live="polite"></div>
+<h3>Actions under this policy</h3><div id="plan"></div>
+<details id="why"><summary>Why is this the minimum?</summary><div id="bounds"></div>
+<p class="muted">Each row gets a nonnegative weight. The sum inside every allowed action is at most its price. Any plan covering the target must pay at least the sum of the weights. The locked row has weight zero and its price is charged separately.</p></details>
+<div class="actions buttons"><button class="primary" id="receipt">Save plan JSON ↓</button><button id="policy">Save policy ↓</button></div>
+<p class="muted">Use verify.py with both reports and the plan. Keep an independent copy of your policy to check the permissions and prices.</p>
+</div></div>
+<div id="ledger" class="panel"><div class="row"><h2>Item comparison</h2><small>Exact text match · duplicates merged within each report</small></div>
+<div class="scroll"><table><thead><tr><th>Item</th><th>Reported text</th><th>Planned action</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+</section>
+<details><summary>How do I create two reports?</summary>
+<p>Use a trusted local copy of Mimi 1.1.2-rc7 with one target per report. Run it from outside both directories. Never install or run packages just to inspect them.</p>
+<code>py -3 -I mimi.py guard ./before --format json -o before.json<br>py -3 -I mimi.py guard ./after --format json -o after.json</code>
+<p>Choose two UTF-8 files up to 4 MiB each, without history or AI triage. A guard exit code of 3 means ABSTAIN and can still yield a report. Your first file clears the example. Drop two together to use file-list order, then check the direction.</p></details>
+<details><summary>What does the plan cover?</summary>
+<p>Each distinct string in coverage_gaps, review_findings, analysis_errors and reasons counts once, up to 2,000 items per report. Only the two listed rules with simple relative paths can be batched. Each checked rule permits one target-wide action including all matching paths. A folder action covers eligible files directly in that folder. Other items stay individual.</p>
+<p>Either report can pause planning if it contains an alert, an error or an abstention without details. A missing baseline item does not prove a fix. Matching text does not prove matching bytes. Keep the original reports for context.</p></details>
+<footer>Super Mimi A &nbsp; / &nbsp; Plan format 2 &nbsp; · &nbsp; Local processing only. No automatic approvals. Costs depend on your assumptions.</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const examples=["{\n  \"tool\": \"Mimi (\u54aa\u54aa\u5927\u738b)\",\n  \"slogan\": \"\u4e13\u641e\u4e00\u5207\u82b1\u91cc\u80e1\u54e8 \u2014 Zero-Dependency Algebraic & AST Supply-Chain Guard\",\n  \"version\": \"1.1.2-rc7\",\n  \"license\": \"LicenseRef-Mimi-NC-1.0\",\n  \"mode\": \"guard\",\n  \"overall_verdict\": \"ABSTAIN\",\n  \"units_scanned\": 1,\n  \"total_files\": 1,\n  \"clean_count\": 0,\n  \"alert_count\": 0,\n  \"abstain_count\": 1,\n  \"error_count\": 0,\n  \"verdict_scope\": \"The verdict covers only the domains marked 'evaluated' for this unit. A result in one domain is not evidence about any other domain.\",\n  \"ai_triage_provider\": \"none\",\n  \"elapsed_ms\": 6.56,\n  \"results\": [\n    {\n      \"unit\": \"before\",\n      \"path\": \"sample/before\",\n      \"files_count\": 1,\n      \"verdict\": \"ABSTAIN\",\n      \"review_findings\": [],\n      \"analysis_errors\": [],\n      \"capability_scope\": \"general_dev\",\n      \"reachable_sinks\": [],\n      \"call_paths\": [],\n      \"cross_boundary\": false,\n      \"reasons\": [\n        \"coverage_unsupported:old.bin\",\n        \"coverage_unsupported:ui/logo.bin\"\n      ],\n      \"decoded_count\": 0,\n      \"decoded_artifacts\": [],\n      \"path_digest_40B\": \"53baa57566b5b1e6\",\n      \"noncomm_order_verified\": false,\n      \"gate_plan\": [\n        0\n      ],\n      \"gate_cost\": 0.0,\n      \"tier2_escalated\": true,\n      \"latency_us\": 883.7,\n      \"review_override\": \"incomplete_coverage\",\n      \"coverage_profile\": \"strict_package\",\n      \"coverage_complete\": false,\n      \"coverage_gaps\": [\n        \"coverage_unsupported:old.bin\",\n        \"coverage_unsupported:ui/logo.bin\"\n      ],\n      \"manifest\": {\n        \"record_files\": 0,\n        \"source_lists\": 0,\n        \"entries\": 0,\n        \"hash_verified\": 0,\n        \"missing\": 0,\n        \"extra\": 0,\n        \"hash_mismatch\": 0,\n        \"size_mismatch\": 0,\n        \"unverifiable\": 0,\n        \"absent\": 0\n      },\n      \"domains\": {\n        \"pypi_package\": \"not_present\",\n        \"agent_skill\": \"not_present\",\n        \"ci_workflow\": \"not_present\",\n        \"npm_package\": \"not_present\",\n        \"git_history\": \"not_evaluated\"\n      }\n    }\n  ],\n  \"git_history\": null,\n  \"supervised\": true,\n  \"time_budget_s\": 120.0\n}","{\n  \"tool\": \"Mimi (\u54aa\u54aa\u5927\u738b)\",\n  \"slogan\": \"\u4e13\u641e\u4e00\u5207\u82b1\u91cc\u80e1\u54e8 \u2014 Zero-Dependency Algebraic & AST Supply-Chain Guard\",\n  \"version\": \"1.1.2-rc7\",\n  \"license\": \"LicenseRef-Mimi-NC-1.0\",\n  \"mode\": \"guard\",\n  \"overall_verdict\": \"ABSTAIN\",\n  \"units_scanned\": 1,\n  \"total_files\": 4,\n  \"clean_count\": 0,\n  \"alert_count\": 0,\n  \"abstain_count\": 1,\n  \"error_count\": 0,\n  \"verdict_scope\": \"The verdict covers only the domains marked 'evaluated' for this unit. A result in one domain is not evidence about any other domain.\",\n  \"ai_triage_provider\": \"none\",\n  \"elapsed_ms\": 15.6,\n  \"results\": [\n    {\n      \"unit\": \"after\",\n      \"path\": \"sample/after\",\n      \"files_count\": 4,\n      \"verdict\": \"ABSTAIN\",\n      \"review_findings\": [\n        \"coverage_unparsed_python:src/a.py\",\n        \"coverage_unparsed_python:src/b.py\",\n        \"coverage_unparsed_python:tool.py\"\n      ],\n      \"analysis_errors\": [],\n      \"capability_scope\": \"general_dev\",\n      \"reachable_sinks\": [],\n      \"call_paths\": [],\n      \"cross_boundary\": false,\n      \"reasons\": [\n        \"coverage_unparsed_python:src/a.py\",\n        \"coverage_unparsed_python:src/b.py\",\n        \"coverage_unparsed_python:tool.py\",\n        \"coverage_unsupported:data/x.bin\",\n        \"coverage_unsupported:data/y.bin\",\n        \"coverage_unsupported:doc/a.bin\",\n        \"coverage_unsupported:doc/b.bin\",\n        \"coverage_unsupported:ui/logo.bin\",\n        \"coverage_unsupported:ui/mark.bin\"\n      ],\n      \"decoded_count\": 0,\n      \"decoded_artifacts\": [],\n      \"path_digest_40B\": \"53baa57566b5b1e6\",\n      \"noncomm_order_verified\": false,\n      \"gate_plan\": [\n        0\n      ],\n      \"gate_cost\": 0.0,\n      \"tier2_escalated\": true,\n      \"latency_us\": 1714.3,\n      \"coverage_profile\": \"strict_package\",\n      \"coverage_complete\": false,\n      \"coverage_gaps\": [\n        \"coverage_unparsed_python:src/a.py\",\n        \"coverage_unparsed_python:src/b.py\",\n        \"coverage_unparsed_python:tool.py\",\n        \"coverage_unsupported:data/x.bin\",\n        \"coverage_unsupported:data/y.bin\",\n        \"coverage_unsupported:doc/a.bin\",\n        \"coverage_unsupported:doc/b.bin\",\n        \"coverage_unsupported:ui/logo.bin\",\n        \"coverage_unsupported:ui/mark.bin\"\n      ],\n      \"manifest\": {\n        \"record_files\": 0,\n        \"source_lists\": 0,\n        \"entries\": 0,\n        \"hash_verified\": 0,\n        \"missing\": 0,\n        \"extra\": 0,\n        \"hash_mismatch\": 0,\n        \"size_mismatch\": 0,\n        \"unverifiable\": 0,\n        \"absent\": 0\n      },\n      \"domains\": {\n        \"pypi_package\": \"not_present\",\n        \"agent_skill\": \"not_present\",\n        \"ci_workflow\": \"not_present\",\n        \"npm_package\": \"not_present\",\n        \"git_history\": \"not_evaluated\"\n      }\n    }\n  ],\n  \"git_history\": null,\n  \"supervised\": true,\n  \"time_budget_s\": 120.0\n}"];
+const check=(b,msg='Invalid single-target guard report.')=>{if(!b)throw Error(msg)};
+const enc=new TextEncoder(),dec=new TextDecoder('utf-8',{fatal:true});
+function strictJSON(text){
+ const stack=[];
+ for(const [tok] of text.matchAll(/"(?:\\[\s\S]|[^"\\])*"\s*:?|[{}\[\]]/g)){
+   if(tok==='{'||tok==='['){stack.push(new Set());check(stack.length<=64,'JSON nesting exceeds 64 levels.')}
+   else if(tok==='}'||tok===']') stack.pop();
+   else if(tok.endsWith(':')){const key=JSON.parse(tok.slice(0,-1)),s=stack.at(-1);check(s&&!s.has(key),'Duplicate JSON key.');s.add(key)}
+ }
+ return JSON.parse(text)
+}
+async function parse(buf,name){
+ check(buf.byteLength<=4194304,'Report exceeds 4 MiB.');
+ let o;
+ try{o=strictJSON(dec.decode(buf))}catch(e){if(e instanceof SyntaxError||e instanceof TypeError)throw Error('Expected valid UTF-8 JSON.');throw e}
+ check(o&&typeof o==='object');const v=o.overall_verdict;
+ check(o.tool==='Mimi (\u54aa\u54aa\u5927\u738b)'&&o.version==='1.1.2-rc7'&&o.mode==='guard'&&o.git_history===null&&o.ai_triage_provider==='none','Use Mimi 1.1.2-rc7 guard without Git history or AI triage.');
+ check(o.units_scanned===1&&Array.isArray(o.results)&&o.results.length===1,'Choose one target per report.');
+ const u=o.results[0], vs=['CLEAN','ABSTAIN','ALERT','ERROR'];
+ check(u&&u.coverage_profile==='strict_package'&&vs.includes(v)&&u.verdict===v&&vs.every(k=>o[k.toLowerCase()+'_count']===Number(k===v)),'Check verdict, counts and strict scan profile.');
+ const set=new Set();
+ for(const k of ['coverage_gaps','review_findings','analysis_errors','reasons']){
+   check(Array.isArray(u[k])&&u[k].length<=4000);
+   for(const s of u[k]){check(typeof s==='string'&&s.trim()&&s.length<=2048&&!/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069\ud800-\udfff]/u.test(s),'An item has invalid text or exceeds the length limit.');set.add(s)}
+ }
+ check(set.size<=2000,'More than 2,000 distinct items. No partial plan was generated.');
+ check(u.coverage_complete===!(u.coverage_gaps.length||u.analysis_errors.length),'Inconsistent coverage status.');
+ check(v!=='CLEAN'||(!u.coverage_gaps.length&&!u.review_findings.length&&!u.analysis_errors.length),'CLEAN conflicts with review flags.');
+ check(globalThis.crypto?.subtle,"Open this page as a local file in a browser with Web Crypto support.");const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),x=>x.toString(16).padStart(2,'0')).join('');
+ return {name,hash,v,items:[...set],set,block:v==='ALERT'||v==='ERROR'||u.analysis_errors.length>0||(v==='ABSTAIN'&&!set.size)}
+}
+function group(s){
+ const m=/^(coverage_unsupported|coverage_unparsed_python):([^:\\]+)$/.exec(s);
+ if(!m)return null;
+ const a=m[2].split('/');if(a.some(x=>!x||x==='.'||x==='..'))return null;
+ a.pop();return [m[1],a.join('/')||'.']
+}
+// A cut buys a rule, a folder, or a single row. Each edge's flow is a dual price.
+function solve(items,p,lock,perms){
+ const n=items.length,t=2*n+1,G=Array.from({length:t+1},()=>[]),cap=n*p.one+1;
+ const edges=[],rules=new Map(),dirs=new Map(),labels=new Map();
+ function link(u,v,c){
+  const a={v,c},b={v:u,c:0};a.rev=b;b.rev=a;G[u].push(a);G[v].push(b);return a
+ }
+ function node(map,key,i,left,cost){
+  if(!map.has(key)){
+   const id=left?i+1:i+1+n;map.set(key,id);
+   if(left)link(0,id,cost);else link(id,t,cost)
+  }
+  return map.get(key)
+ }
+ for(let i=0;i<n;i++){
+   const pair=group(items[i]);
+   const r=pair&&perms[pair[0]] ? pair[0] : null;
+   const d=pair&&perms.same_parent ? pair[1] : null;
+   const u=node(rules,r,i,true,r===null?cap:p.rule);
+   const v=node(dirs,d,i,false,d===null?cap:p.dir);
+   if(r!==null)labels.set('r'+(u-1),r==='coverage_unsupported'?'Rule · Unsupported files':'Rule · Unparsed Python');
+   if(d!==null)labels.set('d'+(v-n-1),'Folder · '+(d==='.'?'(root)':d+'/'));
+   labels.set('i'+i,'Single #'+(i+1));
+   edges.push({u,v,e:link(u,v,i===lock?0:p.one)})
+ }
+ let flow=0,lev;
+ while(true){
+  lev=Array(G.length).fill(-1);lev[0]=0;const q=[0];
+  for(let j=0;j<q.length;j++)for(const e of G[q[j]])if(e.c>0&&lev[e.v]===-1){lev[e.v]=lev[q[j]]+1;q.push(e.v)}
+  if(lev[t]<0)break;
+  const next=G.map(()=>0);
+  function dfs(i,b){
+   if(i===t)return b;
+   for(;next[i]<G[i].length;next[i]++){
+    const e=G[i][next[i]];
+    if(e.c&&lev[e.v]===lev[i]+1){
+     const f=dfs(e.v,Math.min(b,e.c));if(f){e.c-=f;e.rev.c+=f;return f}
+    }
+   }
+   return 0
+  }
+  let f;while((f=dfs(0,cap)))flow+=f;
+ }
+ const actions=new Set(),amount=x=>x[0]==='r'?p.rule:x[0]==='d'?p.dir:p.one;
+ const assign=edges.map(({u,v},i)=>{
+  if(i===lock){actions.add('i'+i);return 'Locked single'}
+  const ids=[];if(lev[u]<0)ids.push('r'+(u-1));if(lev[v]>=0)ids.push('d'+(v-1-n));if(!ids.length)ids.push('i'+i);
+  ids.forEach(x=>actions.add(x));return ids.map(x=>labels.get(x)).join(' / ')
+ });
+ const cost=[...actions].reduce((a,x)=>a+amount(x),0),dual=edges.map(x=>x.e.rev.c);
+ check(cost===flow+(lock>=0?p.one:0),'Plan consistency check failed.');
+ return {cert:{cost,actions:[...actions],dual},assign,lines:[...actions].map(x=>labels.get(x)+' · '+amount(x)+' pts'+(x==='i'+lock?' (paid)':''))}
+}
+const permissions=['same_parent','coverage_unsupported','coverage_unparsed_python'];
+function preset(demo=false){
+ for(const key of permissions)$(key).checked=demo&&key!=='coverage_unparsed_python'
+}
+let demoPending=false,reports=[null,null],isDemo=false,serial=0,receipt=null,loads=[0,0];
+function msg(s=''){$('error').hidden=!s;$('error').textContent=s}
+function clearResult(){receipt=null;$('result').hidden=true;$('policy').disabled=$('receipt').disabled=true;$('rows').replaceChildren();$('plan').replaceChildren();$('lock').replaceChildren();$('metrics').replaceChildren()}
+function clear(){
+ ++serial;demoPending=false;reports=[null,null];isDemo=false;clearResult();msg();$('one').value=3;$('rule').value=7;$('dir').value=5;preset();refresh()
+}
+function refresh(){
+ clearResult();
+ reports.forEach((r,i)=>$(i?'bn':'an').textContent=r?r.name+' · '+r.v:'Choose a file');
+ $('source').textContent=isDemo?'Example · The bytes of ui/logo.bin changed, but its report line stayed the same.':'Local files · Check the report order before using your plan.';
+ $('flag').textContent=isDemo?'EXAMPLE':'YOUR FILES';
+ const [a,b]=reports;$('swap').disabled=!(a&&b);if(!a||!b)return;
+ const lock=$('lock');lock.add(new Option('No locked review',-1));b.items.forEach((s,i)=>lock.add(new Option('#'+(i+1)+'  '+s.slice(0,100),i)));
+ if(isDemo)lock.value=b.items.indexOf('coverage_unsupported:ui/logo.bin');
+ draw()
+}
+function draw(){
+ const [a,b]=reports;receipt=null;$('policy').disabled=$('receipt').disabled=true;if(!a||!b)return;
+ msg();$('result').hidden=false;
+ const missing=a.items.filter(x=>!b.set.has(x)),same=b.items.filter(x=>a.set.has(x)).length;
+ const stop=a.block||b.block,show=!stop&&b.items.length>0;
+ $('transition').textContent=a.v+' → '+b.v;
+ $('all').textContent=b.items.length;$('added').textContent=b.items.length-same;$('same').textContent=same;$('lost').textContent=missing.length;
+ $('decision').textContent=stop?'Planning paused. Check the original verdicts and analysis details.':show?'All target items need review':'No target items to schedule. Check scan scope.';
+ $('note').textContent=(a.hash===b.hash?'These files have identical bytes. ':'')+'CLEAN does not guarantee safety. ABSTAIN means the scan was inconclusive. Matching lines still count toward the plan.';
+ $('tools').hidden=!show;$('rows').replaceChildren();$('metrics').replaceChildren();$('plan').replaceChildren();$('bounds').replaceChildren();$('why').hidden=true;
+ let assign=[];
+ if(show)try{
+  const perms=Object.fromEntries(permissions.map(key=>[key,$(key).checked]));const p={};for(const k of ['one','rule','dir']){const e=$(k);check(e.value!==''&&e.validity.valid&&Number.isInteger(+e.value),'Enter whole numbers from 1 to 10,000.');p[k]=+e.value}
+  const k=+$('lock').value,free=solve(b.items,p,-1,perms),fixed=solve(b.items,p,k,perms),unit=b.items.length*p.one;
+  assign=fixed.assign;
+  $('why').hidden=false;
+  const y=fixed.cert.dual,total=y.reduce((a,b)=>a+b,0),paid=k<0?0:p.one;
+  $('bounds').textContent='Lower bound = '+paid+' paid + '+total+' remaining = '+(paid+total)+' points. This plan meets it.'+(y.length<=12?' Row weights in target order: '+y.join(', ')+'.':' See fixed.dual in the plan.');
+  const mx=Math.max(unit,fixed.cert.cost);
+  for(const [label,val] of [['Individual reviews',unit],['Minimum without lock',free.cert.cost],['Minimum including lock',fixed.cert.cost]]){
+    const line=document.createElement('div');line.className='money';line.textContent=label;
+    const num=document.createElement('b');num.textContent=val;line.append(num);
+    const track=document.createElement('div');track.className='track';
+    const bar=document.createElement('div');bar.className='bar'+(val>free.cert.cost?' costly':'');bar.style.width=(val/mx*100)+'%';track.append(bar);$('metrics').append(line,track)
+  }
+  const delta=document.createElement('div');delta.id='delta';
+  delta.textContent='Lock penalty Δ = '+(fixed.cert.cost-free.cert.cost)+' pts · '+(fixed.cert.cost-paid)+' pts remaining';$('metrics').append(delta);
+  for(const s of fixed.lines){const div=document.createElement('div');div.textContent=s;$('plan').append(div)}
+  receipt={schema:'mimi-a-plan/2',inputs:[a.hash,b.hash],prices:p,permissions:perms,locked:k,delta:fixed.cert.cost-free.cert.cost,free:free.cert,fixed:fixed.cert};
+  $('policy').disabled=$('receipt').disabled=false
+ }catch(e){msg(e.message)}
+ const frag=document.createDocumentFragment();
+ for(const [i,x] of [...b.items,...missing].entries()){
+   const row=document.createElement('tr'),gone=i>=b.items.length;if(gone)row.className='gone';
+   for(const s of [gone?'Baseline':(i+1)+' · '+(a.set.has(x)?'Shared':'New'),x,gone?'Outside target':assign[i]||'No plan']){
+    const cell=document.createElement('td');cell.textContent=s;row.append(cell)
+   }frag.append(row)
+ }
+ $('rows').append(frag)
+}
+async function load(files,side=0,demo=false){
+ if(isDemo||demo||files.length!==1||demoPending)clear();demoPending=demo;
+ const token=serial,positions=files.length===1?[side]:[0,1];
+ const ids=positions.map(i=>++loads[i]);
+ const current=()=>token===serial&&positions.every((pos,i)=>loads[pos]===ids[i]);
+ positions.forEach(i=>reports[i]=null);refresh();msg();
+ try{
+   check(files.length===1||files.length===2,'Choose one or two reports at a time.');
+   const fresh=await Promise.all(files.map(async f=>{check(f.size<=4194304,'Report exceeds 4 MiB.');return parse(await f.arrayBuffer(),f.name)}));
+   if(!current())return;
+   positions.forEach((pos,i)=>reports[pos]=fresh[i]);demoPending=false;isDemo=demo;preset(demo);refresh()
+ }catch(e){if(current()){demoPending=false;clearResult();msg('No plan generated. '+e.message)}}
+}
+for(const i of [0,1]){
+ const drop=$(i?'b':'a'),input=$('pick'+i);
+ drop.onclick=()=>input.click();input.onchange=()=>{if(input.files.length)load([...input.files],i);input.value=''};
+ drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+ drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');load([...e.dataTransfer.files],i)}
+}
+window.addEventListener('dragover',e=>e.preventDefault());window.addEventListener('drop',e=>e.preventDefault());
+$('reset').onclick=clear;
+$('swap').onclick=()=>{++serial;reports.reverse();if(!isDemo)preset();refresh()};
+$('demo').onclick=()=>load(examples.map((s,i)=>new File([enc.encode(s)],i?'after.json':'before.json')),0,true);
+for(const key of ['one','rule','dir',...permissions,'lock'])$(key).oninput=draw;
+function saveJSON(data,name){
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
+}
+$('receipt').onclick=()=>{if(receipt)saveJSON(receipt,'mimi-a-plan.json')};
+$('policy').onclick=()=>{if(receipt)saveJSON({prices:receipt.prices,permissions:receipt.permissions},'mimi-a-policy.json')};
+$('demo').click();
+</script></body></html>

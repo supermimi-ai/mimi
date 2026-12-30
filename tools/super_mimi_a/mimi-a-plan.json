@@ -1,0 +1,58 @@
+{
+  "schema": "mimi-a-plan/2",
+  "inputs": [
+    "311bb573e3d51d4db42a42fa9644bad162f1ce73d20c39eb87989dcefb07573b",
+    "63f1bcd59d5dad524790d2eb4248b1f23f831c22bca74fca3f91bac14f3195ba"
+  ],
+  "prices": {
+    "one": 3,
+    "rule": 7,
+    "dir": 5
+  },
+  "permissions": {
+    "same_parent": true,
+    "coverage_unsupported": true,
+    "coverage_unparsed_python": false
+  },
+  "locked": 7,
+  "delta": 3,
+  "free": {
+    "cost": 15,
+    "actions": [
+      "d0",
+      "i2",
+      "r3"
+    ],
+    "dual": [
+      3,
+      2,
+      3,
+      3,
+      2,
+      2,
+      0,
+      0,
+      0
+    ]
+  },
+  "fixed": {
+    "cost": 18,
+    "actions": [
+      "d0",
+      "i2",
+      "r3",
+      "i7"
+    ],
+    "dual": [
+      3,
+      2,
+      3,
+      3,
+      2,
+      2,
+      0,
+      0,
+      0
+    ]
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "tool": "Mimi (咪咪大王)",
+  "slogan": "专搞一切花里胡哨 — Zero-Dependency Algebraic & AST Supply-Chain Guard",
+  "version": "1.1.2-rc7",
+  "license": "LicenseRef-Mimi-NC-1.0",
+  "mode": "guard",
+  "overall_verdict": "ABSTAIN",
+  "units_scanned": 1,
+  "total_files": 1,
+  "clean_count": 0,
+  "alert_count": 0,
+  "abstain_count": 1,
+  "error_count": 0,
+  "verdict_scope": "The verdict covers only the domains marked 'evaluated' for this unit. A result in one domain is not evidence about any other domain.",
+  "ai_triage_provider": "none",
+  "elapsed_ms": 6.56,
+  "results": [
+    {
+      "unit": "before",
+      "path": "sample/before",
+      "files_count": 1,
+      "verdict": "ABSTAIN",
+      "review_findings": [],
+      "analysis_errors": [],
+      "capability_scope": "general_dev",
+      "reachable_sinks": [],
+      "call_paths": [],
+      "cross_boundary": false,
+      "reasons": [
+        "coverage_unsupported:old.bin",
+        "coverage_unsupported:ui/logo.bin"
+      ],
+      "decoded_count": 0,
+      "decoded_artifacts": [],
+      "path_digest_40B": "53baa57566b5b1e6",
+      "noncomm_order_verified": false,
+      "gate_plan": [
+        0
+      ],
+      "gate_cost": 0.0,
+      "tier2_escalated": true,
+      "latency_us": 883.7,
+      "review_override": "incomplete_coverage",
+      "coverage_profile": "strict_package",
+      "coverage_complete": false,
+      "coverage_gaps": [
+        "coverage_unsupported:old.bin",
+        "coverage_unsupported:ui/logo.bin"
+      ],
+      "manifest": {
+        "record_files": 0,
+        "source_lists": 0,
+        "entries": 0,
+        "hash_verified": 0,
+        "missing": 0,
+        "extra": 0,
+        "hash_mismatch": 0,
+        "size_mismatch": 0,
+        "unverifiable": 0,
+        "absent": 0
+      },
+      "domains": {
+        "pypi_package": "not_present",
+        "agent_skill": "not_present",
+        "ci_workflow": "not_present",
+        "npm_package": "not_present",
+        "git_history": "not_evaluated"
+      }
+    }
+  ],
+  "git_history": null,
+  "supervised": true,
+  "time_budget_s": 120.0
+}

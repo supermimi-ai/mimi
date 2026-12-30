@@ -16,7 +16,7 @@
 不用 pip，不用注册，不要 API Key。GitHub 慢的话，只下 `mimi.py` 这一个文件也行。
 
 ```bash
-git clone https://github.com/2468686928-cmd/mimi-king && cd mimi-king
+git clone https://github.com/supermimi-ai/mimi && cd mimi
 
 # 造一个假的"坏包"试试手（纯文本，谁也不会去执行它）
 mkdir -p demo && cat > demo/setup.py <<'EOF'
@@ -166,6 +166,8 @@ jobs:
 | [`LEDGER.md`](LEDGER.md) | 盲测台账：跑了什么，事先怎么预期的，结果如何 |
 | [`RC7_NOTES.md`](RC7_NOTES.md) | rc7 改了什么（启动程序、报告输出），还有什么没解决 |
 | [`RC6_NOTES.md`](RC6_NOTES.md) | rc5 到 rc6 改了什么；盲测量的就是 rc6 |
+| [`tools/super_mimi_a/QUICKSTART.md`](tools/super_mimi_a/QUICKSTART.md) | 两份 `guard` 报告的离线复核排程台与对偶下界独立验算器（英文版） |
+| [`tools/super_mimi_a/QUICKSTART.md`](tools/super_mimi_a/QUICKSTART.md) | 两份 `guard` 报告的离线复核排程台与对偶下界独立验算器（英文版） |
 | [`PROVENANCE.md`](PROVENANCE.md) | 每个文件和代数核心的指纹 |
 
 两份 README 说法有出入时，以 `SEMANTICS.md` 和 `LEDGER.md` 为准。

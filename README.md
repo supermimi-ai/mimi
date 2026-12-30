@@ -20,7 +20,7 @@ It gives one of four answers: CLEAN, ALERT, ABSTAIN ("I couldn't read all of it"
 No pip, no account, no API key.
 
 ```bash
-git clone https://github.com/2468686928-cmd/mimi-king && cd mimi-king
+git clone https://github.com/supermimi-ai/mimi && cd mimi
 
 # make a fake "bad package" (plain text; nobody runs it)
 mkdir -p demo && cat > demo/setup.py <<'EOF'
@@ -82,6 +82,22 @@ On Windows PowerShell 5, write reports with `-o report.json` rather than `>`, wh
 > 3. **It says "I can't tell" a lot.** On 200 popular, benign packages `guard` passed 108,
 >    refused 79 and wrongly alerted on 13. A refusal blocks an install just as an alert
 >    does. If you need a tool that says yes most of the time, this is not it yet.
+
+## Two scan reports, one review plan (Super Mimi A)
+
+In a convenience sample of 32 public PyPI releases, pairing the wheel and source distribution of the same version produced different static verdicts in 22 pairs (including 15 `CLEAN` → `ABSTAIN` and 3 `CLEAN` → `ALERT`; an abstention means the scan was inconclusive). Matching report lines alone cannot show that the underlying files stayed the same — for example, `ui/logo.bin` can change bytes while both reports emit `coverage_unsupported:ui/logo.bin`.
+
+Compare two local `mimi.py guard --format json` reports in the zero-upload offline planner ([`tools/super_mimi_a/Super-Mimi-A.html`](tools/super_mimi_a/Super-Mimi-A.html), also overviewed at [supermimi.ai/mimi/a/](https://supermimi.ai/mimi/a/)), choose only the batch actions your team can actually perform, and check the primal-dual optimality certificate and irrevocable lock penalty `Δ` with the standalone stdlib verifier:
+
+```bash
+python3 -I -B tools/super_mimi_a/verify.py \
+  tools/super_mimi_a/before.json \
+  tools/super_mimi_a/after.json \
+  tools/super_mimi_a/mimi-a-plan.json \
+  --policy tools/super_mimi_a/mimi-a-policy.json
+```
+
+See [`tools/super_mimi_a/QUICKSTART.md`](tools/super_mimi_a/QUICKSTART.md) for scope and limits.
 
 ## What it looks for
 
@@ -192,6 +208,8 @@ A star tells me someone is using this. An issue is worth more:
 | [`LEDGER.md`](LEDGER.md) | The blind-test ledger: what was run, expected, and found (in Chinese) |
 | [`RC7_NOTES.md`](RC7_NOTES.md) | What rc7 changed (launching programs, report output) and what is still open |
 | [`RC6_NOTES.md`](RC6_NOTES.md) | What changed between rc5 and rc6, the build the measurements were made on |
+| [`tools/super_mimi_a/QUICKSTART.md`](tools/super_mimi_a/QUICKSTART.md) | Offline review planner & primal-dual certificate verifier for `ABSTAIN` reports |
+| [`tools/super_mimi_a/QUICKSTART.md`](tools/super_mimi_a/QUICKSTART.md) | Offline review planner & primal-dual certificate verifier for `ABSTAIN` reports |
 | [`PROVENANCE.md`](PROVENANCE.md) | Hashes of every file and of the algebraic core |
 
 Where the two READMEs disagree, `SEMANTICS.md` and `LEDGER.md` decide.
