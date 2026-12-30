@@ -1,0 +1,2 @@
+# Preserve exact LF bytes for Super Mimi A SHA-256 verified JSON fixtures across Windows autocrlf
+tools/super_mimi_a/* -text
