@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-ZPJkQ0hMFaNQV+izGLD5qDUt8DKfctoEXodklJkQ5ts='; style-src 'unsafe-inline'; form-action 'none'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-uG3oeS9lJ+aLKdLKXteBblH8HcffOq3Vu6YgNQoGBHA='; style-src 'unsafe-inline'; form-action 'none'; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Super Mimi A · Offline review planner</title>
 <style>
@@ -95,7 +95,7 @@ td{white-space:pre-wrap}th:first-child{width:125px}.tag{color:#0d695c;font:600 1
 <div class="scroll"><table><thead><tr><th>Item</th><th>Reported text</th><th>Planned action</th></tr></thead><tbody id="rows"></tbody></table></div></div>
 </section>
 <details><summary>How do I create two reports?</summary>
-<p>From the repository root, use Mimi 1.1.2-rc7 with two already unpacked directories. A wheel or tarball is not expanded. Replace both paths and keep reports outside the targets. On Windows, replace python3 with py -3. Never install or run packages just to inspect them.</p>
+<p>From the repository root, use Mimi 1.1.2-rc8 or 1.1.2-rc7 with two already unpacked directories. A wheel or tarball is not expanded. Replace both paths and keep reports outside the targets. On Windows, replace python3 with py -3. Never install or run packages just to inspect them.</p>
 <code>python3 -I mimi.py guard ./before --format json -o baseline.json<br>python3 -I mimi.py guard ./after --format json -o target.json</code>
 <p>Choose two UTF-8 files up to 4 MiB each, without history or AI triage. A guard exit code of 3 means ABSTAIN and can still yield a report. Your first file clears the example. Drop two together to use file-list order, then check the direction.</p></details>
 <details><summary>What does the plan cover?</summary>
@@ -123,7 +123,7 @@ async function parse(buf,name){
  let o;
  try{o=strictJSON(dec.decode(buf))}catch(e){if(e instanceof SyntaxError||e instanceof TypeError)throw Error('Expected valid UTF-8 JSON.');throw e}
  check(o&&typeof o==='object');const v=o.overall_verdict;
- check(o.tool==='Mimi (\u54aa\u54aa\u5927\u738b)'&&o.version==='1.1.2-rc7'&&o.mode==='guard'&&o.git_history===null&&o.ai_triage_provider==='none','Use Mimi 1.1.2-rc7 guard without Git history or AI triage.');
+ check(o.tool==='Mimi (\u54aa\u54aa\u5927\u738b)'&&['1.1.2-rc7','1.1.2-rc8'].includes(o.version)&&o.mode==='guard'&&o.git_history===null&&o.ai_triage_provider==='none','Use Mimi 1.1.2-rc8 or 1.1.2-rc7 guard without Git history or AI triage.');
  check(o.units_scanned===1&&Array.isArray(o.results)&&o.results.length===1,'Choose one target per report.');
  const u=o.results[0], vs=['CLEAN','ABSTAIN','ALERT','ERROR'];
  check(u&&u.coverage_profile==='strict_package'&&vs.includes(v)&&u.verdict===v&&vs.every(k=>o[k.toLowerCase()+'_count']===Number(k===v)),'Check verdict, counts and strict scan profile.');

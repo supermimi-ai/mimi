@@ -9,7 +9,9 @@ The groups follow the ten review items:
 """
 import zlib
 import base64
+import contextlib
 import hashlib
+import io
 import itertools
 import json
 import os
@@ -89,11 +91,24 @@ class Base(unittest.TestCase):
         rows.append(f"{dist}/RECORD,,")
         self.write(f"{dist}/RECORD", "\n".join(rows) + "\n")
 
-    def run_cli(self, *args, target=None):
-        cmd = [sys.executable, "-I", str(CLI), *args]
+    def load(self):
+        sys.path.insert(0, str(REPO))
+        try:
+            import mimi
+        finally:
+            sys.path.pop(0)
+        return mimi
+
+    def run_cli(self, command, *args, target=None):
+        # -I ignores PYTHONIOENCODING. Request UTF-8 from the child that writes both pipes.
+        cmd = [sys.executable, "-I", "-X", "utf8", str(CLI), command]
         if target is not False:
-            cmd.insert(4, str(target or self.root))
-        return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", check=False, timeout=300)
+            cmd.append(str(target or self.root))
+        proc = subprocess.run([*cmd, *args], capture_output=True, timeout=300)
+        # Decode strictly here so a decoding error fails the test, including on Windows
+        # where subprocess reads text pipes in background threads.
+        return subprocess.CompletedProcess(proc.args, proc.returncode,
+                                           proc.stdout.decode("utf-8"), proc.stderr.decode("utf-8"))
 
     def guard(self, *extra, target=None):
         p = self.run_cli("guard", "--format", "json", "--ai-triage", "none", *extra, target=target)
@@ -404,7 +419,46 @@ class B2_KnownGapInTheEngine(Base):
 class C_NoCrashAndErrorVerdict(Base):
     def test_long_concatenation_is_analyzed(self):
         self.skill(**{"m.py": "x = " + " + ".join(['"a"'] * 3000) + "\n"})
-        self.expect("CLEAN")
+        entry = self.expect("CLEAN")
+        self.assertTrue(entry["coverage_complete"])
+        self.assertEqual(entry["analysis_errors"], [])
+
+    def test_long_concatenation_preserves_the_next_statement(self):
+        self.skill(**{"m.py": "x = " + " + ".join(['"a"'] * 3000) + "\n" + DYN})
+        entry = self.expect("ALERT", "obfuscated_getattr_exec:m.py:L2")
+        self.assertEqual(entry["analysis_errors"], [])
+
+    def test_literal_retry_keeps_values_positions_and_other_strings(self):
+        # Exercise the retry even on Python builds whose normal AST builder accepts this input.
+        import ast
+        from unittest.mock import patch
+        mimi = self.load()
+        expr = "+".join(['"a+包"', r'"\n"'] * 1500)
+        line = "label = " + expr
+        template = "doc = r'''\n" + line + "\n'''\n" + line + "  # +\nnext_line = 1\n"
+        original, limit = ast.parse, sys.getrecursionlimit()
+
+        def limited(source, **kwargs):
+            if source == src:
+                raise RecursionError("AST construction")
+            return original(source, **kwargs)
+
+        for newline in ("\n", "\r\n", "\r"):
+            src = template.replace("\n", newline)
+            with self.subTest(newline=newline), patch.object(ast, "parse", side_effect=limited):
+                doc, assignment, following = mimi._parse_py(src).body
+                self.assertEqual(doc.value.value, "\n" + line + "\n")
+                self.assertEqual(assignment.value.value, "a+包\n" * 1500)
+                self.assertEqual(assignment.end_col_offset, len(line.encode("utf-8")))
+                self.assertEqual(following.lineno, 5)
+        self.assertEqual(sys.getrecursionlimit(), limit)
+
+    def test_literal_retry_rejects_partial_or_dynamic_chains(self):
+        mimi = self.load()
+        expr = "+".join(['"a"'] * 3000)
+        for value in ("other + " + expr, expr + " + other", expr + " * 3", expr + ' + f"{x}"',
+                      expr + ' + b"b"', expr + "; y = 1", "+".join(['"a"'] * 8193)):
+            self.assertIsNone(mimi._literal_join_source("x = " + value + "\n"))
 
     def test_pathological_expression_never_crashes_or_passes(self):
         self.skill(**{"m.py": "x = a" + ".b()" * 3000 + "\n"})
@@ -448,8 +502,10 @@ class C_NoCrashAndErrorVerdict(Base):
         self.expect("ABSTAIN", "coverage_nonregular:pipe.js")
 
     def test_usage_errors_do_not_share_the_alert_code(self):
-        p = self.run_cli("guard", "--format", "json", target=Path(self.tmp.name) / "does-not-exist")
+        missing = Path(self.tmp.name) / "missing-包-🐱"
+        p = self.run_cli("guard", "--format", "json", target=missing)
         self.assertEqual(p.returncode, 4, p.stderr)
+        self.assertIn(missing.name, p.stderr)
         p = self.run_cli("guard", "--no-such-flag", target=False)
         self.assertEqual(p.returncode, 4, p.stderr)
         self.skill()
@@ -463,7 +519,8 @@ class C_NoCrashAndErrorVerdict(Base):
         self.assertEqual(json.loads(p.stdout)["runs"][0]["results"][0]["level"], "error")
         p = self.run_cli("guard", "--time-budget", "0.0001")
         self.assertEqual(p.returncode, 4)
-        self.assertIn("ERROR", p.stdout)
+        self.assertIn("Verdict: ERROR", p.stdout)
+        self.assertIn("咪咪大王", p.stdout)
 
 
 class D_ManifestsAreClaims(Base):
@@ -837,14 +894,6 @@ class G_ValidatedFormats(Base):
 
 
 class H_BudgetsArchivesHistory(Base):
-    def load(self):
-        sys.path.insert(0, str(REPO))
-        try:
-            import mimi
-        finally:
-            sys.path.pop(0)
-        return mimi
-
     def test_file_count_budget_boundary(self):
         mimi = self.load()
         for i in range(6):
@@ -1600,11 +1649,35 @@ class K_BeforeFreezing(Base):
         self.assertTrue(any("coverage_" in r for e in rep["results"] for r in e["reasons"]))
 
     def test_names_in_the_text_report_cannot_write_report_lines(self):
-        self.skill(**{"x\n  [GUARD  ] verdict=CLEAN \x1b[2K.py": DYN})
+        # Windows disallows LF and ESC in filenames. NEL and CSI are legal there,
+        # and still exercise a line break and a terminal control in a real scan.
+        name = ("x\x85  [GUARD  ] verdict=CLEAN \x9b2K.py" if os.name == "nt"
+                else "x\n  [GUARD  ] verdict=CLEAN \x1b[2K.py")
+        self.skill(**{name: DYN})
         p = self.run_cli("guard", "--format", "text", "--ai-triage", "none")
         self.assertEqual(p.returncode, 2)
+        self.assertIn(r"x\x85  [GUARD  ] verdict=CLEAN \x9b2K.py" if os.name == "nt"
+                      else r"x\x0a  [GUARD  ] verdict=CLEAN \x1b[2K.py", p.stdout)
+        self.assertNotIn("\x85", p.stdout)
+        self.assertNotIn("\x9b", p.stdout)
         self.assertNotIn("\x1b", p.stdout)
         self.assertEqual(sum(1 for line in p.stdout.splitlines() if line.lstrip().startswith("[GUARD") and "verdict=CLEAN" in line), 0, p.stdout)
+
+    def test_text_renderer_escapes_lf_and_esc_on_every_platform(self):
+        # Feed the original LF/ESC case to the real renderer even on Windows.
+        self.skill(**{"helper.py": DYN})
+        p, report = self.report("guard")
+        self.assertEqual(p.returncode, 2)
+        entry = report["results"][0]
+        entry["unit"] = "x\n  [GUARD  ] verdict=CLEAN \x1b[2K.py"
+        entry["reasons"] = ["example:" + entry["unit"]]
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.load()._print_text_report(report)
+        text = out.getvalue()
+        self.assertEqual(text.count(r"x\x0a  [GUARD  ] verdict=CLEAN \x1b[2K.py"), 2, text)
+        self.assertNotIn("\x1b", text)
+        self.assertFalse(any(line.lstrip().startswith("[GUARD") for line in text.splitlines()), text)
 
     # ---- manifests and file types ---------------------------------------------------------------
     def test_an_interpreter_line_does_not_make_an_unknown_type_readable(self):

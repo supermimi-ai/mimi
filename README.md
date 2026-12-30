@@ -13,7 +13,7 @@ It gives one of four answers: CLEAN, ALERT, ABSTAIN ("I couldn't read all of it"
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![deps](https://img.shields.io/badge/dependencies-0-brightgreen)
 ![license](https://img.shields.io/badge/license-Mimi--NC--1.0-lightgrey)
-![status](https://img.shields.io/badge/v1.1.2--rc7-review%20candidate-orange)
+![status](https://img.shields.io/badge/v1.1.2--rc8-review%20candidate-orange)
 
 ## Try the offline planner first
 
@@ -31,8 +31,8 @@ the example total drop from 18 to 17 points. These are hypothetical costs.
 
 Use Python 3.10 or newer. No pip, sign-in or API key required.
 From the extracted repository root, or after cloning, check the SHA-256 of
-the rc7 scanner before running it. The expected digest for the LF file is
-`996cc26f5f3413b0467d7c1be6833a0676b8cede3fc66d186f1cf0d81e056ca5`.
+the rc8 scanner before running it. The expected digest for the LF file is
+`9039f0f3c36e7025620ed366066988a3164f2019cc8f95f0aa517ddd39036839`.
 
 **Windows PowerShell** · Skip the first two lines if you already extracted the ZIP.
 
@@ -57,7 +57,7 @@ python3 -I -c 'from pathlib import Path; import hashlib; print(hashlib.sha256(Pa
 ```
 
 After checking the hash, scan the following example as text. Expect `ALERT`
-and exit 2. This example exercises the scanner. The planner uses a separate
+and exit 2. Both sample transcripts below were recorded with rc7. The planner uses a separate
 pair of inconclusive reports.
 
 ```bash
@@ -206,6 +206,11 @@ Re-run on the same 200 benign packages, its verdicts and reason categories match
 every case. That is a regression check, not a new measurement; the 300 malicious packages
 were not re-run.
 
+rc8 adds a bounded parser retry for long assignments made entirely of string
+literals. The planner reads both rc7 and rc8 reports. Use the same scanner
+version for both inputs when comparing packages. The measurements above
+belong to rc6. No new blind evaluation was run for rc8.
+
 ## Use it in CI
 
 ```yaml
@@ -256,4 +261,4 @@ A star tells me someone is using this. An issue is worth more:
 
 Where the two READMEs disagree, `SEMANTICS.md` and `LEDGER.md` decide.
 
-v1.1.2-rc7 is a review candidate, not a release.
+v1.1.2-rc8 is a review candidate, not a release.

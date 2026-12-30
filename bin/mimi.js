@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Mimi (咪咪大王) v1.1.2-rc7 — Zero-dependency Node.js CLI launcher.
+ * Mimi (咪咪大王) v1.1.2-rc8 — Zero-dependency Node.js CLI launcher.
  * Forwards `scan`, `guard`, `self-check`, and `version` cleanly to ../mimi.py.
  *
  * The interpreter is located here, by absolute path, and never by a bare name. A bare name is

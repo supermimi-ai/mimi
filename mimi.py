@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mimi (咪咪大王) v1.1.2-rc7 — 专搞一切花里胡哨
+"""Mimi (咪咪大王) v1.1.2-rc8 — 专搞一切花里胡哨
 
 Unified zero-dependency algebraic & AST supply-chain, CI workflow, git-history
 laundering, and AI-agent Skill security guard.
@@ -67,6 +67,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import tokenize
 import urllib.error
 import urllib.request
 import zlib
@@ -78,13 +79,60 @@ from urllib.parse import quote, urlparse
 import warnings
 
 
+def _literal_join_source(source: str) -> Optional[str]:
+    """A bounded retry for deep left spines in the AST builder.
+
+    Only a whole, single-line assignment of unprefixed str literals qualifies.
+    Adjacent literals give the same value. Keep the original offsets, including
+    plus signs inside strings. Never regroup part of a more general expression.
+    """
+    min_terms, max_terms = 256, 8192
+    if len(source) > MAX_FILE_BYTES or source.count("+") < min_terms - 1:
+        return None
+    # Match Python's universal newlines, including old CR-only files.
+    source = source.replace("\r\n", "\n").replace("\r", "\n")
+    lines = source.split("\n")
+    changed = False
+    statement: List[tokenize.TokenInfo] = []
+    for token in tokenize.generate_tokens(io.StringIO(source).readline):
+        if token.type in (tokenize.INDENT, tokenize.DEDENT, tokenize.NL, tokenize.COMMENT):
+            continue
+        if token.type != tokenize.NEWLINE:
+            if len(statement) <= 2 * max_terms + 1:  # one extra token rejects oversize expressions
+                statement.append(token)
+            continue
+        row, statement = statement, []
+        if not (2 * min_terms + 1 <= len(row) <= 2 * max_terms + 1 and len(row) % 2 == 1
+                and row[0].type == tokenize.NAME and row[1].string == "="
+                and row[0].start[0] == row[-1].end[0]
+                and all(t.type == tokenize.STRING and t.string[0] in ("'", '"') for t in row[2::2])
+                and all(t.type == tokenize.OP and t.string == "+" for t in row[3::2])):
+            continue
+        index = row[0].start[0] - 1
+        chars = list(lines[index])
+        for plus in row[3::2]:
+            chars[plus.start[1]] = " "
+        lines[index] = "".join(chars)
+        changed = True
+    return "\n".join(lines) if changed else None
+
+
 def _parse_py(source: str, filename: str = "<source>") -> ast.Module:
     """ast.parse for source that is being examined, not run. The parser's own warnings (an invalid escape
     in a string, `is` with a literal) are about that source and would be printed to stderr with the
     examined file's name, which is not this tool's text to print: they are not shown."""
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        return ast.parse(source, filename=filename)
+        try:
+            return ast.parse(source, filename=filename)
+        except RecursionError:
+            try:
+                retry = _literal_join_source(source)
+                if retry is not None:
+                    return ast.parse(retry, filename=filename)
+            except (tokenize.TokenError, SyntaxError, ValueError):
+                pass
+            raise  # preserve the analysis error if the entire module cannot be parsed
 
 try:  # Python 3.11+
     import tomllib
@@ -93,7 +141,7 @@ except ImportError:  # pragma: no cover - Python 3.10
 
 APP_NAME = "Mimi (咪咪大王)"
 APP_SLOGAN = "专搞一切花里胡哨 — Zero-Dependency Algebraic & AST Supply-Chain Guard"
-VERSION = "1.1.2-rc7"
+VERSION = "1.1.2-rc8"
 SPDX_LICENSE = "LicenseRef-Mimi-NC-1.0"
 FOUNDATION_DOI = "10.5281/zenodo.25537529"
 # --second-opinion: also judge each unit with the influence graph and report it beside the verdict. Off by default;

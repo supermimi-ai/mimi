@@ -45,7 +45,7 @@ def read(file):
 
 
 def report(doc):
-    need(doc['tool'] == 'Mimi (\u54aa\u54aa\u5927\u738b)' and doc['version'] == '1.1.2-rc7'
+    need(doc['tool'] == 'Mimi (\u54aa\u54aa\u5927\u738b)' and doc['version'] in ('1.1.2-rc7', '1.1.2-rc8')
          and doc['mode'] == 'guard' and doc['ai_triage_provider'] == 'none'
          and doc['git_history'] is None, 'wrong report profile')
     need(type(doc['units_scanned']) in (int, float) and doc['units_scanned'] == 1

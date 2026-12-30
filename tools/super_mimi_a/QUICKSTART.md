@@ -39,7 +39,7 @@ The included example policy is for practice. To enforce a team policy, approve a
 
 ## Use your reports
 
-Return to the **repository root**, where `mimi.py` lives. From `tools/super_mimi_a`, go up two levels with `cd ../..`. The separate planner-only kit requires a trusted copy of Mimi 1.1.2-rc7.
+Return to the **repository root**, where `mimi.py` lives. From `tools/super_mimi_a`, go up two levels with `cd ../..`. Use a trusted copy of Mimi 1.1.2-rc8. The planner and verifier also accept 1.1.2-rc7 reports. Use the same scanner version on both sides to keep parser differences out of the comparison.
 
 Replace `./before` and `./after` with the paths to **two already unpacked directories**. The scanner does not unpack a wheel or source archive. Keep both reports outside the scanned folders. Do not install or execute a package to inspect it.
 

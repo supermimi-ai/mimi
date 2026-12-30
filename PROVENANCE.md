@@ -6,13 +6,13 @@
 
 `MERSENNE_61`、`PRIMITIVES`、`_inv_mod_p`、`MirrorMonoidElem`、`_rotor_pow`、`KeyedPathMonoid`、`adaptive_path_gate_45`、`route_verdict_via_gate`、`_odd_drift_int`、`PurePythonIntegerMirrorLearner`、`run_unlearning_demo`。
 
-核心指纹（SHA-256）：
+核心指纹（CPython 3.13.5，SHA-256）：
 
     411d9aa52465fd7e71da1d5bb2f345d8e23fe67edb410891ab8cd0a144800533
 
-算法：对 `mimi.py` 顶层的这十一个定义，各取 `ast.dump(节点, include_attributes=False)` 的 SHA-256；按上面的顺序拼成 `名字:哈希` 每行一条、以换行连接，再取 SHA-256。它只随这十一个定义的内容变化，与注释、空行、文件其余部分无关。
+算法：对 `mimi.py` 顶层的这十一个定义，各取 `ast.dump(节点, include_attributes=False)` 的 SHA-256；按上面的顺序拼成 `名字:哈希` 每行一条、以换行连接，再取 SHA-256。请使用同一 Python 小版本比较。不同版本的 `ast.dump` 表示可能不同。
 
-v1.1.2-rc2、rc5、rc6 dev3、rc6 和本候选版（rc7）的核心指纹相同。写这份文件的脚本在写入前重新算过一遍，不等于上面这个值就不会写。rc6 冻结前的独立复查也按这段算法另写程序算过，结果一致。
+v1.1.2-rc2、rc5、rc6 dev3、rc6、rc7 和本候选版（rc8）的核心指纹相同。写这份文件的脚本在写入前重新算过一遍，不等于上面这个值就不会写。rc6 冻结前的独立复查也按这段算法另写程序算过，结果一致。
 
 ## `mimi.py` 的文件指纹
 
@@ -22,7 +22,8 @@ v1.1.2-rc2、rc5、rc6 dev3、rc6 和本候选版（rc7）的核心指纹相同�
 | v1.1.2-rc5 | `72edc424cb7644a1e7ded63cd126fbc91e7a31c9c73ffae520c3c4066f044115` |
 | rc6 dev3（2026-12-24 夜定版的开发版，rc6 主判定的出处） | `02e9eace54e44e2fe01223bccc2eda8e3e64ba792dc0863ffd7dc35557ec85ca` |
 | v1.1.2-rc6（2026-12-25 冻结，盲测跑的就是这一份） | `089ae1c40a2a8a6f858f6fa3e5ed17f46e0662bd001617b807ddbe00f1981df4` |
-| **v1.1.2-rc7（本候选版，2026-12-26；只改进程启动与报告输出，没有另做盲测）** | `996cc26f5f3413b0467d7c1be6833a0676b8cede3fc66d186f1cf0d81e056ca5` |
+| v1.1.2-rc7（2026-12-26 冻结） | `996cc26f5f3413b0467d7c1be6833a0676b8cede3fc66d186f1cf0d81e056ca5` |
+| **v1.1.2-rc8（2026-12-31 候选）** | `9039f0f3c36e7025620ed366066988a3164f2019cc8f95f0aa517ddd39036839` |
 
 ## 本候选版每个文件的指纹
 
@@ -39,13 +40,13 @@ v1.1.2-rc2、rc5、rc6 dev3、rc6 和本候选版（rc7）的核心指纹相同�
 | RC5_NOTES.md | b349e8ca72f4b25c1b4ca19690d89d015fa0194456d5807c45671ba0d875137d |
 | RC6_NOTES.md | 2d28158897699b82bd596f4d5d4551a2c2360f989ff5430efe855143da4fc9c2 |
 | RC7_NOTES.md | e7729fabf334def39760044b57ff4cd92277931a1b7cbc32adb90cdeb1bedf59 |
-| README.md | e8c5a06e86b200c2d5efff702eb5281bf3af381e136bc675c568ad70991eea59 |
-| README.zh-CN.md | 8b0bc5feb6e1ff8a9b75273d19695f1ec1a74286d8e0ea6bd4c37a7665733d94 |
-| SEMANTICS.md | e14319a33571a87f7f9f2f4bb268cf76c6dc3a6674ceaff3d2e3986591c12467 |
+| README.md | babbe1ff0e9bdcb51b34427deff559815f5f09a309f4b57c511833b6550c44b1 |
+| README.zh-CN.md | 3de234786fda9fa5bf4da11448e8ab4d869b651a891148a086147a3e46784a0d |
+| SEMANTICS.md | e96b822ddd845706b33ddc990b4c50645737ceaa750f3ef64ad10a46e72dca54 |
 | ai.txt | 4d2253cbef40b1177bc9ea5408cb974ee948798b215d90c10bfc2e5e3cd7debd |
 | assets/mimi_benchmark_en.png | 5a336363814ad17912ac189680cf89eef00e5a64d3c515f4214b8aee69421c4c |
 | assets/mimi_benchmark_zh.png | b62b7d87fe1145e715b2ea62d017eb21c42bd599c6ec010df660cf68ac1ed572 |
-| bin/mimi.js | b709b55f3fa727806f3132d105ec0245c7b52deede34502a6f2a28f9c2d29dbd |
+| bin/mimi.js | 253c341d6e364597439d7f5070c8307e6296a9bd6a6ed17496dfa029cacc59fa |
 | evidence/E_results.tgz | bead33d620a6a1098a2e8104205c534bc19df08c066ed2f15ffbfa8ecbc9498e |
 | evidence/FROZEN_rc6_files.sha256 | 386aa2f4afbe913c1d05b9ef75635bb5b84aaf9d52417dc8847433146d66b9fc |
 | evidence/PREREG_E.md | b154b4a6abfaaac7ae9e9bcd175cdf550fee4890901c36a0a34ab4eea88e30e9 |
@@ -57,26 +58,26 @@ v1.1.2-rc2、rc5、rc6 dev3、rc6 和本候选版（rc7）的核心指纹相同�
 | evidence/blind_run.py | d313712411cdf939edd32e2835e62f7ad3d7ead224e1367c2ceda5dcf2371132 |
 | evidence/recount_independent.py | 90381725d92d0951db595dbf3eb96e5e925b99c2dfada81d2cd76e26f854a2e9 |
 | evidence/tally.py | 950997eeedd21e057c7033c605eb2fa0c30e0c448a081acc7cbef1f0384aa56e |
-| mimi.py | 996cc26f5f3413b0467d7c1be6833a0676b8cede3fc66d186f1cf0d81e056ca5 |
-| package.json | 863fd00979d4a2f8a168fea0bc2dc0912ac8929429b18a030e25115ce1d5c28d |
-| pyproject.toml | 18a6271ce936dace7ce13f9a3669dbcfb367cdb0d4c9cf45b23cce2223a952fc |
+| mimi.py | 9039f0f3c36e7025620ed366066988a3164f2019cc8f95f0aa517ddd39036839 |
+| package.json | d5aae0de5c44175859967a8feb6e4292fb133a7f8f738db02bd8fb3de2c4a991 |
+| pyproject.toml | b4e9089efebd4bbb26b646868ae9c0f302adf8ad05b48b015bd090cb8a28fb06 |
 | tests/test_coverage.py | 421c1fb4f37618162e0738bf050bb0a0b116de0e6983c846e1d3e13ca2db9cf0 |
 | tests/test_rc7_platform.py | 076401b84d1da1e00a158ec5ec229700e9152d8de0db71272df41bd32791666b |
-| tests/test_strict_semantics.py | 43c350ea4a1d29d9d8a21d6f305a14443c808480e51716c57c5d3b4a7759a71a |
+| tests/test_strict_semantics.py | b0fc044440095c3da921453674cee672130590cb403da9cccf195a8692e38dea |
 | tools/PROTOCOL_blind_test.md | 1dcbb6684fb8924cdbfdc7fa07ad3af8929d4a783756b65bdab6d6dcbeb31f4d |
 | tools/consistency_fingerprint.py | 69f731a8790774881263fd3ac2872516580e31ecd76f2a23b17a7ff9de54716e |
 | tools/differential_equiv.py | 027a39e74b23ce0301c9897d1aaaa514f7727d9e341d3213c297e2fce22b0a36 |
 | tools/fixtures.py | 14896507854236ea5d322b842211d20d3540c4d273750ed4c39315d4ddc8c186 |
 | tools/replay_archives.py | 1c6f6bba71ac36be3887fa280e056c354d7fb62a7a2af277ca626476a047229d |
-| tools/super_mimi_a/QUICKSTART.md | fd9ef100ffb094d64667ac7faf8b3a6047f39a073da7ff8edb4917835c31656a |
-| tools/super_mimi_a/SHA256SUMS.txt | 2b752af098aaf70c16467fdba0d9e9553b98a08a97eb16c90cbd2afd6a98eeed |
-| tools/super_mimi_a/Super-Mimi-A.html | 8c5b1c09feab47e88ed4b52a721494d533f678f80700201b7f6be4ba2ade2628 |
+| tools/super_mimi_a/QUICKSTART.md | ef297b4a4a5d737033e436342ed2751fc1391f09cc30db3bb0e8cc589d083ac6 |
+| tools/super_mimi_a/SHA256SUMS.txt | 2a9a51cfee898366fe6bae6cf858cfd5ba9b1ea33852e8474b9cfe7e77e313f1 |
+| tools/super_mimi_a/Super-Mimi-A.html | 7da5be9211302657a255b198e6112e5fbf328e8313380f6f7aa745eef5f5adb7 |
 | tools/super_mimi_a/after.json | 63f1bcd59d5dad524790d2eb4248b1f23f831c22bca74fca3f91bac14f3195ba |
 | tools/super_mimi_a/before.json | 311bb573e3d51d4db42a42fa9644bad162f1ce73d20c39eb87989dcefb07573b |
 | tools/super_mimi_a/clean.json | ec9cbd14f7c3b15fec1204b51bd60b25dafa880a84148b05c1204554d0be918c |
 | tools/super_mimi_a/mimi-a-plan.json | 3f5be9babc555cb945d187908744c87c914bdcf208f1ac2095176e44875dcf6c |
 | tools/super_mimi_a/mimi-a-policy.json | 4891089f1ac187a75b9d60d293c736013385b954c11abfde3ab962ebdaf4a675 |
-| tools/super_mimi_a/verify.py | f939a548d376a6a7b4f50649b397adf34defc9920e4a44946353247745b6837b |
+| tools/super_mimi_a/verify.py | a64490175ce1ae27d30f591e5cec19e9153a5cba0bd9c62b99fe12bdc0b4b70a |
 
 ## 盲测的指纹
 
@@ -93,3 +94,4 @@ v1.1.2-rc2、rc5、rc6 dev3、rc6 和本候选版（rc7）的核心指纹相同�
 
 - 2026-12-26：rc7。`mimi.py`、`bin/mimi.js`、`tests/test_rc7_platform.py`（新增）、`README.md`（重写）、`README.zh-CN.md`（新增）、`SEMANTICS.md`、`LEDGER.md`（追加第八节）、`RC7_NOTES.md`（新增）、`pyproject.toml`、`package.json`、`.github/workflows/mimi-scan.yml` 与 rc6 不同；`tests/` 里原有的两个测试文件、`evidence/`、`LICENSE`、`ai.txt`、`tools/`、`assets/`、`RC5_NOTES.md`、`RC6_NOTES.md`、`PROMOTION_GATE.md` 与 rc6 相同。rc6 的逐文件指纹见 `evidence/FROZEN_rc6_files.sha256` 和 rc6 tag 里的本文件。
 - 2026-12-31：仓库迁移至 `supermimi-ai/mimi`（原 `v1.1.2-rc7` 冻结快照永久固定在标签 `v1.1.2-rc7` / 提交 `ef018ac`）；`main` 分支更新 `README.md`、`README.zh-CN.md` 克隆地址并新增离线排程与对偶验算工具 `tools/super_mimi_a/`，`mimi.py` 与其余检测/盲测文件一字节未动。
+- 2026-12-31 发布 rc8 评审候选到 main。长串字面量解析、跨平台测试和工作台版本兼容性已更新。冻结标签 `v1.1.2-rc7` 与工作台示例输入保留原字节。未另做盲测。
