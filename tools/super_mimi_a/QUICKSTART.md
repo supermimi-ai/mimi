@@ -21,7 +21,7 @@ The example assigns 3 points per single review, 7 per rule batch and 5 per folde
 
 ## Verify the included example
 
-From the extracted folder, run this command on Windows.
+Open a terminal in the folder containing **verify.py**. In the GitHub checkout, that folder is **tools/super_mimi_a**. The following commands check the bundled example only. On Windows, run this command.
 
 ~~~powershell
 py -3 -I -B verify.py before.json after.json mimi-a-plan.json --policy mimi-a-policy.json
@@ -39,11 +39,15 @@ The included example policy is for practice. To enforce a team policy, approve a
 
 ## Use your reports
 
-Use a trusted local copy of Mimi 1.1.2-rc7. The scanner is distributed separately. Place both outputs outside the scanned directories. Do not install or execute the package under review.
+Return to the **repository root**, where `mimi.py` lives. From `tools/super_mimi_a`, go up two levels with `cd ../..`. The separate planner-only kit requires a trusted copy of Mimi 1.1.2-rc7.
 
-~~~powershell
-py -3 -I mimi.py guard ./before --format json -o baseline.json
-py -3 -I mimi.py guard ./after --format json -o target.json
+Replace `./before` and `./after` with the paths to **two already unpacked directories**. The scanner does not unpack a wheel or source archive. Keep both reports outside the scanned folders. Do not install or execute a package to inspect it.
+
+Run each command separately. Exit 3 means ABSTAIN and can still produce usable JSON. On Windows use `py -3` in place of `python3`.
+
+~~~sh
+python3 -I mimi.py guard ./before --format json -o baseline.json
+python3 -I mimi.py guard ./after --format json -o target.json
 ~~~
 
 1. Select the baseline first and the target second, or drop both together and check their order. Importing a report clears the example. All batching permissions start off for your own files. Swapping your reports resets permissions and the lock.
@@ -51,13 +55,24 @@ py -3 -I mimi.py guard ./after --format json -o target.json
 3. Enter whole-number prices from 1 to 10,000. If you already paid for an individual review, lock that row. Its price counts once even when another action also covers it. The lock penalty is the minimum total including the lock minus the minimum without it. A zero penalty means the selected lock can fit an optimal plan.
 4. Select **Save plan JSON**. Use **Save policy** to inspect or propose a separate policy. Verify the downloaded plan with the exact baseline, target and approved policy. Check the filenames to avoid using the included example by mistake.
 
+### Check your own export
+
+Keep the downloaded **my-review-plan.json** separate from the bundled example. Move it to the repository root for this example. Use a separate, independently approved **approved-policy.json**. The **Save policy** button exports a proposal, not evidence of approval. Adjust paths if your browser added a number to a filename.
+
+~~~sh
+python3 -I -B tools/super_mimi_a/verify.py baseline.json target.json my-review-plan.json --policy approved-policy.json
+~~~
+
+If you only want to check the mathematics of the plan, omit `--policy approved-policy.json`. Check the printed target count, prices and locked row. If you import the two example files manually, batching and the lock start off, so you initially get 27 points. Loading the built-in example restores the example permissions, prices and lock.
+
 ## Scope and limits
 
 - One UTF-8 JSON file per side, up to 4 MiB each. Use single-target strict guard reports without Git history or AI triage. A guard exit code of 3 means ABSTAIN. An alert, analysis failure, invalid profile or an abstention without details pauses planning or blocks import. An empty target has no plan.
+- If either report contains `coverage_no_analyzable_files:`, the planner pauses and the verifier rejects the plan. This also applies to older version 1 and 2 exports. Check the scan paths and generate fresh reports from unpacked folders.
 - Every distinct string across `coverage_gaps`, `review_findings`, `analysis_errors` and `reasons` counts once, in first-seen order. Each list may have up to 4,000 entries. Each report may have up to 2,000 distinct items. The page limits nesting to 64 levels and each item to 2,048 UTF-16 code units. Only `coverage_unsupported` and `coverage_unparsed_python` entries with simple slash-separated relative paths can be batched.
 - A plan covers all target rows. The baseline is for comparison only. A missing row does not prove a fix. ABSTAIN is inconclusive. CLEAN applies only to the scan scope. Review the underlying evidence before making a decision.
 - The page processes files locally and makes no network requests. Keep reports, policies and exported plans in approved local storage. Reports may contain private paths and text. The plan includes file hashes, prices, permissions, row indices and proof data.
-- The included reports came from local rc7 scans of synthetic fixtures. Absolute target paths were replaced with sample paths. Original scanner identifiers are preserved. Choose `clean.json` as the target to see how the planner handles a report without review items.
+- The included reports came from local rc7 scans of synthetic fixtures. Absolute target paths were replaced with sample paths. Original scanner identifiers are preserved. Select `before.json` as the baseline and `clean.json` as the target to see how the planner handles a report without review items.
 
 ## How the proof works
 

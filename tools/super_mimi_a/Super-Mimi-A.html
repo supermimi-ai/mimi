@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-2hgt9FAytxigpKMTl5F4UxnI8dSk6jr+nMWwvAShjb8='; style-src 'unsafe-inline'; form-action 'none'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-ZPJkQ0hMFaNQV+izGLD5qDUt8DKfctoEXodklJkQ5ts='; style-src 'unsafe-inline'; form-action 'none'; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Super Mimi A · Offline review planner</title>
 <style>
@@ -89,14 +89,14 @@ td{white-space:pre-wrap}th:first-child{width:125px}.tag{color:#0d695c;font:600 1
 <details id="why"><summary>Why is this the minimum?</summary><div id="bounds"></div>
 <p class="muted">Each row gets a nonnegative weight. The sum inside every allowed action is at most its price. Any plan covering the target must pay at least the sum of the weights. The locked row has weight zero and its price is charged separately.</p></details>
 <div class="actions buttons"><button class="primary" id="receipt">Save plan JSON ↓</button><button id="policy">Save policy ↓</button></div>
-<p class="muted">Use verify.py with both reports and the plan. Keep an independent copy of your policy to check the permissions and prices.</p>
+<p class="muted">To check your export, use both original reports and <strong>my-review-plan.json</strong> with verify.py. The bundled mimi-a-plan.json only checks the example. See QUICKSTART.md for the exact command.</p>
 </div></div>
 <div id="ledger" class="panel"><div class="row"><h2>Item comparison</h2><small>Exact text match · duplicates merged within each report</small></div>
 <div class="scroll"><table><thead><tr><th>Item</th><th>Reported text</th><th>Planned action</th></tr></thead><tbody id="rows"></tbody></table></div></div>
 </section>
 <details><summary>How do I create two reports?</summary>
-<p>Use a trusted local copy of Mimi 1.1.2-rc7 with one target per report. Run it from outside both directories. Never install or run packages just to inspect them.</p>
-<code>py -3 -I mimi.py guard ./before --format json -o before.json<br>py -3 -I mimi.py guard ./after --format json -o after.json</code>
+<p>From the repository root, use Mimi 1.1.2-rc7 with two already unpacked directories. A wheel or tarball is not expanded. Replace both paths and keep reports outside the targets. On Windows, replace python3 with py -3. Never install or run packages just to inspect them.</p>
+<code>python3 -I mimi.py guard ./before --format json -o baseline.json<br>python3 -I mimi.py guard ./after --format json -o target.json</code>
 <p>Choose two UTF-8 files up to 4 MiB each, without history or AI triage. A guard exit code of 3 means ABSTAIN and can still yield a report. Your first file clears the example. Drop two together to use file-list order, then check the direction.</p></details>
 <details><summary>What does the plan cover?</summary>
 <p>Each distinct string in coverage_gaps, review_findings, analysis_errors and reasons counts once, up to 2,000 items per report. Only the two listed rules with simple relative paths can be batched. Each checked rule permits one target-wide action including all matching paths. A folder action covers eligible files directly in that folder. Other items stay individual.</p>
@@ -136,7 +136,7 @@ async function parse(buf,name){
  check(u.coverage_complete===!(u.coverage_gaps.length||u.analysis_errors.length),'Inconsistent coverage status.');
  check(v!=='CLEAN'||(!u.coverage_gaps.length&&!u.review_findings.length&&!u.analysis_errors.length),'CLEAN conflicts with review flags.');
  check(globalThis.crypto?.subtle,"Open this page as a local file in a browser with Web Crypto support.");const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),x=>x.toString(16).padStart(2,'0')).join('');
- return {name,hash,v,items:[...set],set,block:v==='ALERT'||v==='ERROR'||u.analysis_errors.length>0||(v==='ABSTAIN'&&!set.size)}
+ return {name,hash,v,items:[...set],set,emptyScan:[...set].some(x=>x.startsWith('coverage_no_analyzable_files:')),block:v==='ALERT'||v==='ERROR'||u.analysis_errors.length>0||(v==='ABSTAIN'&&!set.size)}
 }
 function group(s){
  const m=/^(coverage_unsupported|coverage_unparsed_python):([^:\\]+)$/.exec(s);
@@ -212,7 +212,12 @@ function refresh(){
  reports.forEach((r,i)=>$(i?'bn':'an').textContent=r?r.name+' · '+r.v:'Choose a file');
  $('source').textContent=isDemo?'Example · The bytes of ui/logo.bin changed, but its report line stayed the same.':'Local files · Check the report order before using your plan.';
  $('flag').textContent=isDemo?'EXAMPLE':'YOUR FILES';
- const [a,b]=reports;$('swap').disabled=!(a&&b);if(!a||!b)return;
+ const [a,b]=reports;$('swap').disabled=!(a&&b);
+ if(!a||!b){
+   if(a||b)$('source').textContent=a?'Choose a target report to complete the pair.':'Choose a baseline report to complete the pair.';
+   return
+ }
+ if(!isDemo)$('source').textContent='Target: '+b.name+' ('+b.items.length+' items). Check the order. Imports and swaps reset batches and the lock. Prices are retained between local imports.';
  const lock=$('lock');lock.add(new Option('No locked review',-1));b.items.forEach((s,i)=>lock.add(new Option('#'+(i+1)+'  '+s.slice(0,100),i)));
  if(isDemo)lock.value=b.items.indexOf('coverage_unsupported:ui/logo.bin');
  draw()
@@ -221,10 +226,10 @@ function draw(){
  const [a,b]=reports;receipt=null;$('policy').disabled=$('receipt').disabled=true;if(!a||!b)return;
  msg();$('result').hidden=false;
  const missing=a.items.filter(x=>!b.set.has(x)),same=b.items.filter(x=>a.set.has(x)).length;
- const stop=a.block||b.block,show=!stop&&b.items.length>0;
+ const stop=a.emptyScan||b.emptyScan||a.block||b.block,show=!stop&&b.items.length>0;
  $('transition').textContent=a.v+' → '+b.v;
  $('all').textContent=b.items.length;$('added').textContent=b.items.length-same;$('same').textContent=same;$('lost').textContent=missing.length;
- $('decision').textContent=stop?'Planning paused. Check the original verdicts and analysis details.':show?'All target items need review':'No target items to schedule. Check scan scope.';
+ $('decision').textContent=a.emptyScan||b.emptyScan?'Planning paused. No analyzable files in at least one scan. Use unpacked folders and check the report scope.':stop?'Planning paused. Check the original verdicts and analysis details.':show?'All target items need review':'No target items to schedule. Check scan scope.';
  $('note').textContent=(a.hash===b.hash?'These files have identical bytes. ':'')+'CLEAN does not guarantee safety. ABSTAIN means the scan was inconclusive. Matching lines still count toward the plan.';
  $('tools').hidden=!show;$('rows').replaceChildren();$('metrics').replaceChildren();$('plan').replaceChildren();$('bounds').replaceChildren();$('why').hidden=true;
  let assign=[];
@@ -258,7 +263,9 @@ function draw(){
  $('rows').append(frag)
 }
 async function load(files,side=0,demo=false){
- if(isDemo||demo||files.length!==1||demoPending)clear();demoPending=demo;
+ if(isDemo||demo||demoPending)clear();
+ else if(files.length!==1){++serial;reports=[null,null];preset()}
+ demoPending=demo;
  const token=serial,positions=files.length===1?[side]:[0,1];
  const ids=positions.map(i=>++loads[i]);
  const current=()=>token===serial&&positions.every((pos,i)=>loads[pos]===ids[i]);
@@ -285,7 +292,7 @@ function saveJSON(data,name){
  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
  const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
 }
-$('receipt').onclick=()=>{if(receipt)saveJSON(receipt,'mimi-a-plan.json')};
-$('policy').onclick=()=>{if(receipt)saveJSON({prices:receipt.prices,permissions:receipt.permissions},'mimi-a-policy.json')};
+$('receipt').onclick=()=>{if(receipt)saveJSON(receipt,'my-review-plan.json')};
+$('policy').onclick=()=>{if(receipt)saveJSON({prices:receipt.prices,permissions:receipt.permissions},'my-review-policy.json')};
 $('demo').click();
 </script></body></html>

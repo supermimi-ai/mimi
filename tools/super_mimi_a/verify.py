@@ -68,6 +68,8 @@ def report(doc):
          'check analysis errors and coverage status')
     need(v != 'CLEAN' or not (u['coverage_gaps'] or u['review_findings']), 'CLEAN conflicts with gaps')
     need(len(rows) <= 2000 and (v != 'ABSTAIN' or rows), 'invalid record count')
+    need(not any(row.startswith('coverage_no_analyzable_files:') for row in rows),
+         'no analyzable files in a scan, use unpacked directories')
     return list(rows)
 
 

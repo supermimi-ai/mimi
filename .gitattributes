@@ -1,2 +1,4 @@
+# Keep text in the same LF representation as the published file digests.
+* text=auto eol=lf
 # Preserve exact LF bytes for Super Mimi A SHA-256 verified JSON fixtures across Windows autocrlf
 tools/super_mimi_a/* -text

@@ -30,7 +30,7 @@ v1.1.2-rc2、rc5、rc6 dev3、rc6 和本候选版（rc7）的核心指纹相同�
 
 | 文件 | SHA-256 |
 |---|---|
-| .gitattributes | ff2e292408a3b158670f80c32447bf29ea44a78434be2e5c6b2837ed40b81712 |
+| .gitattributes | fb8340b0f9d63c35ac1efa629b81aa7b8c90658cc57176468cd288f3a8512b34 |
 | .github/workflows/mimi-scan.yml | 491010276e6a52b80a41a3250e954d0a20b9a2c975120c0a593e53b98af04820 |
 | .gitignore | b04313294e11ed0598f607e022ea70fc84c840a41d58c7e2e8836c03a38d6e94 |
 | LEDGER.md | 0c9180f1356a85f0296e40439cd0cd28b14641f50ced27ff730d97ca1ca01055 |
@@ -39,7 +39,7 @@ v1.1.2-rc2、rc5、rc6 dev3、rc6 和本候选版（rc7）的核心指纹相同�
 | RC5_NOTES.md | b349e8ca72f4b25c1b4ca19690d89d015fa0194456d5807c45671ba0d875137d |
 | RC6_NOTES.md | 2d28158897699b82bd596f4d5d4551a2c2360f989ff5430efe855143da4fc9c2 |
 | RC7_NOTES.md | e7729fabf334def39760044b57ff4cd92277931a1b7cbc32adb90cdeb1bedf59 |
-| README.md | 62a7b29f95a1873c5763b75dff92de5c91df8f578ac16caaaa56a6415e844c9a |
+| README.md | e8c5a06e86b200c2d5efff702eb5281bf3af381e136bc675c568ad70991eea59 |
 | README.zh-CN.md | 8b0bc5feb6e1ff8a9b75273d19695f1ec1a74286d8e0ea6bd4c37a7665733d94 |
 | SEMANTICS.md | e14319a33571a87f7f9f2f4bb268cf76c6dc3a6674ceaff3d2e3986591c12467 |
 | ai.txt | 4d2253cbef40b1177bc9ea5408cb974ee948798b215d90c10bfc2e5e3cd7debd |
@@ -68,15 +68,15 @@ v1.1.2-rc2、rc5、rc6 dev3、rc6 和本候选版（rc7）的核心指纹相同�
 | tools/differential_equiv.py | 027a39e74b23ce0301c9897d1aaaa514f7727d9e341d3213c297e2fce22b0a36 |
 | tools/fixtures.py | 14896507854236ea5d322b842211d20d3540c4d273750ed4c39315d4ddc8c186 |
 | tools/replay_archives.py | 1c6f6bba71ac36be3887fa280e056c354d7fb62a7a2af277ca626476a047229d |
-| tools/super_mimi_a/QUICKSTART.md | f778d6c5d78309cfd13955edd81db324a894566b01d65df3d20ccef8cc177954 |
-| tools/super_mimi_a/SHA256SUMS.txt | 9ebca36006f6e187d42acb3b52801bddbbefbfcafb6d2fdd3034c72d13c11df9 |
-| tools/super_mimi_a/Super-Mimi-A.html | 4c5ca5a5d4431a77fffb38eb2d5a5ae18d24dfb2031d5bd0a7224c4dce48adbf |
+| tools/super_mimi_a/QUICKSTART.md | fd9ef100ffb094d64667ac7faf8b3a6047f39a073da7ff8edb4917835c31656a |
+| tools/super_mimi_a/SHA256SUMS.txt | 2b752af098aaf70c16467fdba0d9e9553b98a08a97eb16c90cbd2afd6a98eeed |
+| tools/super_mimi_a/Super-Mimi-A.html | 8c5b1c09feab47e88ed4b52a721494d533f678f80700201b7f6be4ba2ade2628 |
 | tools/super_mimi_a/after.json | 63f1bcd59d5dad524790d2eb4248b1f23f831c22bca74fca3f91bac14f3195ba |
 | tools/super_mimi_a/before.json | 311bb573e3d51d4db42a42fa9644bad162f1ce73d20c39eb87989dcefb07573b |
 | tools/super_mimi_a/clean.json | ec9cbd14f7c3b15fec1204b51bd60b25dafa880a84148b05c1204554d0be918c |
 | tools/super_mimi_a/mimi-a-plan.json | 3f5be9babc555cb945d187908744c87c914bdcf208f1ac2095176e44875dcf6c |
 | tools/super_mimi_a/mimi-a-policy.json | 4891089f1ac187a75b9d60d293c736013385b954c11abfde3ab962ebdaf4a675 |
-| tools/super_mimi_a/verify.py | 347121bd315797908d519aa43246aa9b75704bebe44dc1653364556df57f0b04 |
+| tools/super_mimi_a/verify.py | f939a548d376a6a7b4f50649b397adf34defc9920e4a44946353247745b6837b |
 
 ## 盲测的指纹
 
