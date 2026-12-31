@@ -238,7 +238,9 @@ class C_MachineOutputIsAsciiEverywhere(unittest.TestCase):
                 self.assertNotIn(b"\\u54aa", r.stdout)
                 self.assertEqual(r.returncode, 2)
         r = mimi(["guard", str(self.pkg)], env=base_env(PYTHONIOENCODING="utf-8"))
-        self.assertTrue(r.stdout.decode("utf-8").startswith("🐱 咪咪大王"))
+        self.assertTrue(r.stdout.decode("utf-8").startswith("Mimi v"))
+        self.assertEqual(r.stdout.splitlines()[0], first)
+        self.assertNotIn(b"\r\r\n", r.stdout)
         r = mimi(["version"], env=base_env(PYTHONIOENCODING="ascii", PYTHONUTF8="0"))
         self.assertTrue(r.stdout.startswith(b"Mimi v"))
         self.assertTrue(all(b < 0x80 for b in r.stdout))
@@ -300,7 +302,8 @@ class D_OutputFile(unittest.TestCase):
                     self.assertFalse(data.startswith(b"\xff\xfe"))
                     text = data.decode("utf-8")
                     if fmt == "text":
-                        self.assertTrue(text.startswith("🐱 咪咪大王"), "a report file is UTF-8 whatever the console is")
+                        self.assertTrue(text.startswith("Mimi v"), text[:80])
+                        self.assertIn("[License: Mimi-NC-1.0]", text.splitlines()[0])
                         self.assertIn("ALERT", text)
                     else:
                         self.assertTrue(all(b < 0x80 for b in data))
@@ -632,7 +635,8 @@ class H_ReviewFindingsStayFixed(unittest.TestCase):
     def test_console_that_knows_chinese_but_not_emoji_keeps_the_name(self):
         r = mimi(["guard", str(self.bad)], env=base_env(PYTHONIOENCODING="gbk", PYTHONUTF8="0"))
         first = r.stdout.splitlines()[0].decode("gbk")
-        self.assertTrue(first.startswith("咪咪大王 (Mimi v"), first)
+        self.assertTrue(first.startswith("Mimi v"), first)
+        self.assertTrue(first.isascii(), first)
         self.assertNotIn(b"\\U0001f431", r.stdout)
 
     def test_stderr_cannot_drive_the_terminal(self):

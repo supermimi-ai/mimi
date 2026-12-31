@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "mimi-king"
 version = "1.1.2rc8"
-description = "Mimi (咪咪大王 · 专搞一切花里胡哨) — Unified zero-dependency algebraic & AST supply-chain, CI, git-history, and AI-agent Skill security guard."
+description = "Mimi by Super Mimi. Inspect Python packages and AI agent skills locally before installation."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "LicenseRef-Mimi-NC-1.0" }

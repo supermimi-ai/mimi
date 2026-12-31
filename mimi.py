@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mimi (咪咪大王) v1.1.2-rc8 — 专搞一切花里胡哨
+"""Mimi v1.1.2-rc8 by Super Mimi
 
 Unified zero-dependency algebraic & AST supply-chain, CI workflow, git-history
 laundering, and AI-agent Skill security guard.
@@ -139,6 +139,8 @@ try:  # Python 3.11+
 except ImportError:  # pragma: no cover - Python 3.10
     tomllib = None  # type: ignore[assignment]
 
+CLI_DESCRIPTION = "Inspect Python packages and AI agent skills before installation."
+# Keep the original report identifiers for JSON readers, SARIF consumers and archived plans.
 APP_NAME = "Mimi (咪咪大王)"
 APP_SLOGAN = "专搞一切花里胡哨 — Zero-Dependency Algebraic & AST Supply-Chain Guard"
 VERSION = "1.1.2-rc8"
@@ -5570,7 +5572,7 @@ def _ai_triage_escalate(
         return {"status": "skipped", "reason": f"Missing {env_var}"}
 
     prompt = (
-        f"You are a defensive supply-chain triage analyst assisting Mimi (咪咪大王).\n"
+        "You are a defensive supply-chain triage analyst assisting Mimi.\n"
         f"Unit: {unit_name}\n"
         f"Stage-1 Verdict: {scan_result.get('verdict')}\n"
         f"Reasons: {scan_result.get('reasons')}\n"
@@ -7797,33 +7799,6 @@ def _json_safe(obj: object) -> object:
 
 
 _OUTPUT_PATH: List[Optional[str]] = [None]   # -o/--output: the report goes to this file and not to stdout
-_FORCED_BANNER_LEVEL: List[Optional[int]] = [None]
-
-
-def _banner_level() -> int:
-    """What the place the text report goes to can show: 2 everything, 1 the Chinese name and the dash but
-    not the cat, 0 ASCII only."""
-    if _FORCED_BANNER_LEVEL[0] is not None:
-        return _FORCED_BANNER_LEVEL[0]
-    if _OUTPUT_PATH[0] is not None:
-        return 2   # a report file is always UTF-8
-    enc = getattr(sys.stdout, "encoding", None) or "utf-8"
-    level = 0
-    for lv, probe in ((1, "\u54aa\u54aa\u5927\u738b\u4e13\u641e\u4e00\u5207\u82b1\u91cc\u80e1\u54e8\u2014\u00b7"), (2, "\U0001f431")):
-        try:
-            probe.encode(enc)
-        except (UnicodeEncodeError, LookupError):
-            break
-        level = lv
-    return level
-
-
-def _stdout_takes_unicode() -> bool:
-    return _banner_level() >= 1
-
-
-def _banner_name() -> str:
-    return (f"🐱 {APP_NAME}", APP_NAME, "Mimi")[2 - _banner_level()]
 
 
 def _deliver_text(text: str) -> None:
@@ -7909,11 +7884,7 @@ def _hints_for(reasons: object) -> List[str]:
 
 
 def _print_text_report(report: Dict[str, object]) -> None:
-    uni = _stdout_takes_unicode()
-    if uni:
-        print(("🐱 " if _banner_level() >= 2 else "") + f"咪咪大王 (Mimi v{VERSION}) · 专搞一切花里胡哨 [License: Mimi-NC-1.0]")
-    else:   # a console or pipe that cannot show the line above gets one it can show, not escape codes
-        print(f"Mimi v{VERSION} [License: Mimi-NC-1.0]")
+    print(f"Mimi v{VERSION} [License: Mimi-NC-1.0]")
     print(
         f"   Verdict: {report['overall_verdict']} | Units: {report['units_scanned']} "
         f"| Files: {report['total_files']} | CLEAN: {report['clean_count']} "
@@ -7930,7 +7901,7 @@ def _print_text_report(report: Dict[str, object]) -> None:
             f"digest={r.get('path_digest_40B', '-')} gate={r.get('gate_plan', '-')}"
         )
         if r.get("coverage_profile") == "strict_package":
-            print(f"            coverage: {'complete within supported text scope' if r.get('coverage_complete') else ('INCOMPLETE — manual review required' if uni else 'INCOMPLETE - manual review required')}")
+            print(f"            coverage: {'complete within supported text scope' if r.get('coverage_complete') else 'INCOMPLETE - manual review required'}")
         else:
             print(f"            coverage: source-scan profile only, {r.get('files_not_read', 0)} file(s) and "
                   f"{len(r.get('dirs_not_read', []) or [])} director(ies) not read; CLEAN here is not a gate result (use guard)")
@@ -7990,7 +7961,7 @@ def _cmd_scan_or_guard(args: argparse.Namespace) -> int:
         if not raw_targets:
             if args.format == "text":
                 try:
-                    _deliver_text(f"{_banner_name()} v{VERSION}: no default local skill directories found.\n")
+                    _deliver_text(f"Mimi v{VERSION}: no default local skill directories found.\n")
                 except Exception:
                     _OUTPUT_FAILED[0] = True
             else:   # nothing was scanned: a report that says so, not a bare sentence where JSON was asked for
@@ -8332,8 +8303,6 @@ def _run_guard_supervised(args: argparse.Namespace) -> int:
     if getattr(args, "second_opinion", False):
         cmd.append("--second-opinion")
     cmd += ["--", *[str(t) for t in args.targets]]
-    if args.format == "text" and _banner_level() < 2:   # the worker writes to a UTF-8 pipe and cannot see this terminal
-        cmd[cmd.index("--"):cmd.index("--")] = ["--banner-level", str(_banner_level())]
     env = dict(os.environ)
     env[_WORKER_ENV] = "1"   # a worker is a worker only when the supervisor says so, and it never supervises
     env["NoDefaultCurrentDirectoryInExePath"] = "1"
@@ -8405,6 +8374,9 @@ def _run_guard_supervised(args: argparse.Namespace) -> int:
         elif parsed_out is not None:
             _emit_json(parsed_out)
         else:
+            # The Windows worker already wrote CRLF. A text stdout will translate LF once more.
+            if os.name == "nt" and _OUTPUT_PATH[0] is None:
+                out = out.replace("\r\n", "\n")
             _deliver_text(out)
         if sys.stdout is not None:
             sys.stdout.flush()
@@ -8443,8 +8415,8 @@ def _cmd_self_check(_args: argparse.Namespace) -> int:
 
 
 def _cmd_version(_args: argparse.Namespace) -> int:
-    print(f"{_banner_name()} v{VERSION}")
-    print(f"Slogan  : {APP_SLOGAN if _stdout_takes_unicode() else APP_SLOGAN.split(' — ', 1)[-1]}")
+    print(f"Mimi v{VERSION}")
+    print(CLI_DESCRIPTION)
     print(f"License : {SPDX_LICENSE} (Mimi Noncommercial License 1.0)")
     print(f"DOI Ref : https://doi.org/{FOUNDATION_DOI}")
     return 0
@@ -8470,14 +8442,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     raw_argv = list(sys.argv[1:] if argv is None else argv)
     parser = _ArgParser(
         prog="mimi",
-        description=(f"{APP_NAME} v{VERSION} — {APP_SLOGAN}" if _stdout_takes_unicode()
-                     else f"Mimi v{VERSION} - {APP_SLOGAN.split(' — ', 1)[-1]}"),
+        description=f"Mimi v{VERSION} - {CLI_DESCRIPTION}",
         allow_abbrev=False,
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
     for cmd_name, help_txt in (
-        ("scan", "Scan files, directories, repos, or default agent skill roots."),
+        ("scan", "Report on source files or local skill directories. ABSTAIN does not fail the scan."),
         ("guard", "Pre-install security gate (exit 0=CLEAN, 2=ALERT, 3=ABSTAIN, 4=ERROR)."),
     ):
         p = sub.add_parser(cmd_name, help=help_txt, allow_abbrev=False)   # no guessing of shortened option names
@@ -8485,11 +8456,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         p.add_argument("--git-history", action="store_true", help="Scan git commit history in 40B O(1) state.")
         p.add_argument("--max-commits", type=int, default=50, help="Max commits to inspect (default: 50).")
         p.add_argument("--format", choices=("text", "json", "sarif"), default="text", help="Output format.")
-        p.add_argument("--fail-on-alert", action="store_true", help="Exit 1 on ALERT (scan mode).")
+        p.add_argument("--fail-on-alert", action="store_true", help="In scan mode, exit 1 on ALERT. ABSTAIN still exits 0.")
         p.add_argument(
             "--ai-triage",
             default="none",
-            help="Optional Stage-2 triage on ABSTAIN/ALERT only: none | prompts | openai | gemini.",
+            help="On ABSTAIN or ALERT, use none (default), prompts (local), or openai / gemini "
+                 "(can send file excerpts to the provider).",
         )
         p.add_argument("--ai-model", default="", help="Optional model override for Stage-2 triage.")
         p.add_argument(
@@ -8502,10 +8474,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                  "The verdict and the exit code are never taken from it; its analysis time counts against --time-budget.",
         )
         p.add_argument("-o", "--output", default=None, metavar="FILE",
-                       help="Write the report to this file instead of stdout: UTF-8 bytes, no byte order mark. Use it where a shell "
+                       help="Write the report to a UTF-8 file without a byte order mark. For JSON, also specify "
+                 "--format json. Use this option where shell "
                  "redirection would re-encode the output (PowerShell 5 writes UTF-16). A report that cannot be written "
                  "is never exit 0.")
         p.add_argument("--in-process", action="store_true", help=argparse.SUPPRESS)
+        # Continue accepting the old worker option. The banner now uses ASCII at every level.
         p.add_argument("--banner-level", type=int, choices=(0, 1, 2), default=None, help=argparse.SUPPRESS)
         p.set_defaults(func=_cmd_scan_or_guard)
 
@@ -8547,7 +8521,6 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             return _emit_error_report(argparse.Namespace(command=raw_argv[0], targets=[], format=fmt, ai_triage="none"), "usage_error")
         raise
     _OUTPUT_PATH[0] = (str(parsed.output) if getattr(parsed, "output", None) else None)
-    _FORCED_BANNER_LEVEL[0] = getattr(parsed, "banner_level", None)
     if _OUTPUT_PATH[0] is not None and any(os.path.exists(str(t_)) and _same_place(_OUTPUT_PATH[0], str(t_))
                                            for t_ in (getattr(parsed, "targets", None) or [])):
         _OUTPUT_PATH[0] = None   # writing the report there would destroy what was to be read

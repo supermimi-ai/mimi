@@ -520,7 +520,8 @@ class C_NoCrashAndErrorVerdict(Base):
         p = self.run_cli("guard", "--time-budget", "0.0001")
         self.assertEqual(p.returncode, 4)
         self.assertIn("Verdict: ERROR", p.stdout)
-        self.assertIn("咪咪大王", p.stdout)
+        self.assertTrue(p.stdout.startswith("Mimi v"), p.stdout[:80])
+        self.assertIn("[License: Mimi-NC-1.0]", p.stdout.splitlines()[0])
 
 
 class D_ManifestsAreClaims(Base):
