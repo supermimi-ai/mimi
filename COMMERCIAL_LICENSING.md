@@ -6,13 +6,16 @@ The [Mimi Noncommercial License 1.0](LICENSE) lets you evaluate Mimi without
 an account, an API key or an activation server. The source is available
 for inspection.
 
-**Public open-source repositories are always $0:** You may run Mimi in
-public CI (such as GitHub Actions on a public repository released under an
-OSI-approved open-source license), personal projects, academic teaching and
-research, and independent security research at no cost — even if the
-maintainers or contributors are employed by a for-profit organization.
-Commercial licensing applies only to internal or proprietary repositories
-and commercial production pipelines after the 30-day evaluation window.
+**Standing Public Open-Source CI Grant (Section 3 of Mimi-NC-1.0):** Under
+Section 3 of `Mimi-NC-1.0`, the Licensor hereby grants free permission (`$0`)
+to run unmodified Mimi in public CI (such as GitHub Actions) on any public
+repository distributed solely under an OSI-approved open-source license,
+alongside personal projects, academic teaching, and independent security
+research (even when maintainers or contributors are employed at a for-profit
+organization), provided Mimi itself is not sold, hosted as a paid service,
+or embedded into a commercial product. Paid commercial licensing applies only
+to private / proprietary repositories and internal commercial production
+pipelines after the 30-day evaluation window.
 
 ## Evaluating Mimi at a for-profit organization
 
