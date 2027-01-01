@@ -4,15 +4,23 @@
 
 The [Mimi Noncommercial License 1.0](LICENSE) lets you evaluate Mimi without
 an account, an API key or an activation server. The source is available
-for inspection. Commercial use requires a separate written grant.
+for inspection.
+
+**Public open-source repositories are always $0:** You may run Mimi in
+public CI (such as GitHub Actions on a public repository released under an
+OSI-approved open-source license), personal projects, academic teaching and
+research, and independent security research at no cost — even if the
+maintainers or contributors are employed by a for-profit organization.
+Commercial licensing applies only to internal or proprietary repositories
+and commercial production pipelines after the 30-day evaluation window.
 
 ## Evaluating Mimi at a for-profit organization
 
-You can evaluate Mimi internally for up to **30 days**. Count from your
+You can evaluate Mimi internally on private repositories for up to **30 days**. Count from your
 organization's first use for this evaluation. You can test the CLI and
 Super Mimi A with an internal project or a non-blocking CI job to decide
 whether to adopt them. If your team relies on Mimi to approve or block real
-releases, obtain written commercial permission before that use begins.
+commercial releases, obtain written commercial permission before that use begins.
 
 If you stop evaluating by the end of the 30 days, remove the evaluation
 copies and any scheduled jobs. You do not need to notify us. There is no
@@ -32,14 +40,15 @@ online activation:
 
 | Tier | Reference price | Coverage |
 | --- | ---: | --- |
-| Solo commercial license (`2^7`) | **$128 USD once** | Perpetual internal commercial use of the minor version line current at purchase (currently **Mimi v1.1.x**), including Super Mimi A and bug fixes for that line, by **1 individual commercial developer / solo founder**. |
-| Team commercial license (`2^9`) | **$512 USD once** | Perpetual internal use of the minor version line current at purchase (currently **Mimi v1.1.x**), including Super Mimi A and bug fixes for that line, by **one organization with up to 50 engineers** at purchase. Larger organizations receive a separate quote. |
-| Optional annual maintenance & rule updates (`2^10`) | **+$1,024 USD / year** | For 12 months, commercial rights to new rule updates and later v1 minor versions released during the term (v1.2.x onward for a v1.1.x purchase), plus private, asynchronous false-positive review by email. |
+| Public open-source & noncommercial (`2^0 - 1`) | **$0 USD** | Public open-source repository CI, personal projects, academic & independent security research, plus 30-day internal corporate CI evaluation. |
+| Solo commercial license (`2^7`) | **$128 USD once** | Perpetual internal commercial use of **Mimi v1.1.x and v1.2.x** (including in-memory `.whl`/`.tar.gz` archive scanning, Super Mimi A, and bug fixes for those lines) by **1 individual commercial developer / solo founder**. |
+| Team commercial license (`2^9`) | **$512 USD once** | Perpetual internal use of **Mimi v1.1.x and v1.2.x** (including in-memory `.whl`/`.tar.gz` archive scanning, Super Mimi A, and bug fixes for those lines) by **one organization with up to 50 engineers** at purchase. Larger organizations receive a separate quote. |
+| Optional annual maintenance & rule updates (`2^10`) | **+$1,024 USD / year** | For 12 months, commercial rights to continuous new rule updates and later v1 minor versions released during the term (**v1.3.x onward**), plus private, asynchronous false-positive review by email. |
 
 You can strike the maintenance line from your order. The base price and
-perpetual rights to your purchased version line stay the same. For example,
-a v1.1.x license on its own covers v1.1.x bug fixes; it does not include
-v1.2.x or separately issued rule updates.
+perpetual rights to **v1.1.x and v1.2.x** stay the same. For example,
+a base license purchased today covers all v1.1.x and v1.2.x releases and bug fixes; it does not include
+v1.3.x or separately issued rule packs after v1.2.x.
 
 Team license plus annual maintenance totals **$1,536 USD** (`2^9 + 2^10`) for
 the first year at standard reference prices ($1,152 USD with a Solo base
