@@ -14,10 +14,13 @@ Mimi v1.1.2-rc8 [License: Mimi-NC-1.0]
             - setup_install_exec:setup.py:L2
 ```
 
-**Python 3.10+ · Standard library only · No installation or API key required**
+**Python 3.10+ · 1 public stdlib file · 0 dependencies · 100% local privacy & air-gap offline (`0` sockets)**
 
-Mimi scans locally by default. Optional cloud AI triage can send file excerpts to the provider you choose.
-[Data handling](SECURITY.md) · [License and 30-day evaluation](COMMERCIAL_LICENSING.md)
+- **Website & Live X-Ray Demo:** [https://supermimi.ai/](https://supermimi.ai/)
+- **2,928-Package Benchmark vs. Datadog GuardDog:** [Forensic report, 19s capture & SHA-256 ledgers](https://supermimi.ai/blog/mimi-vs-guarddog/) (`99.56%` PyPI malware held / **11** misses; **`6.0%`** hard-alert benign FPR vs. GuardDog's **`66.5%`** default / **`14.0%`** threat-only; **`141 : 2`** hard-alert edge)
+- **Licensing:** **Always `$0`** for public OSI-licensed open-source repository CI, personal projects, academic research, and 30-day private trials ([`COMMERCIAL_LICENSING.md`](COMMERCIAL_LICENSING.md)) · **`$128` Solo / `$512` Team** one-time perpetual offline license for private commercial CI ([Pricing](https://supermimi.ai/pricing/)) · [Security & data handling](SECURITY.md)
+
+Mimi scans locally by default (`--ai-triage none`). Your code and secrets never leave your machine unless you explicitly opt into a cloud AI triage provider.
 
 ## Try the guard
 
@@ -112,7 +115,21 @@ Use `py -3` in place of `python3` on Windows. For a local SARIF 2.1.0 file
 use `--format sarif -o report.sarif`. The JSON and SARIF identifiers retain
 the original bilingual name for compatibility.
 
-## Blind evaluation on 500 PyPI packages
+## 2,928-package offline census vs. Datadog GuardDog (`v1.2.0-dev.1` preview)
+
+Using preview build **`v1.2.0-dev.1`** (which adds direct read-only in-memory `.whl`, `.tar.gz`, and `.zip` archive scanning on top of the exact same 11-definition algebraic core AST fingerprint `411d9aa52465fd7e...`), we evaluated **all 2,728 eligible PyPI and AI-skill containers (`<= 32 MiB`, zero overlap with the retired `rc6` set below) in `DataDog/malicious-software-packages-dataset`** plus **200 SHA-256-locked popular benign PyPI archives** offline against **Datadog GuardDog `v3.2.0`**:
+
+| Corpus / Metric | Super Mimi `v1.2.0-dev.1` (`guard`) | GuardDog `v3.2.0` (Default) | GuardDog `v3.2.0` (Threat-Only) |
+| --- | ---: | ---: | ---: |
+| **Scanner footprint** | **1 stdlib `.py` file (481 KB, 0 deps)** | 36 packages (167 MB venv) | 36 packages (167 MB venv) |
+| **Popular benign PyPI archives (`n = 200`)** | **6.0% FP ALERT (12/200)** · 108 CLEAN · 80 ABSTAIN | 66.5% FP (133/200) · 1 ERROR | 14.0% FP (28/200) · 1 ERROR |
+| **Datadog PyPI `malicious_intent` (`n = 2,498`)** | **99.56% Held (2,487/2,498)** · **11 CLEAN misses** | 93.80% ALERT · 155 CLEAN misses | 83.03% ALERT · 424 CLEAN misses |
+| **Datadog PyPI `compromised_lib` (`n = 26`)** | **100.0% Held (26/26)** · 0 misses | 100.0% ALERT (26/26) | 100.0% ALERT (26/26) |
+| **Datadog `ai-skills/malicious_intent` (`n = 204`)** | **41.67% Held (85/204)** · 14 ALERT + 71 ABSTAIN | 22.06% ALERT · 159 misses | 13.73% ALERT · 176 misses |
+
+All 12 benign false positives, all 11 PyPI misses, both operating regimes (strict non-zero gate vs. hard-alert-only `82.31% @ 6.0% FPR` with a `141 : 2` hard-alert cross-win), and the standalone `v1.2.0-dev.1` artifact (`SHA-256: 460f4a783aa50449287ea9969373b319f247ea61c8863d619388454df4e4c8e7`) are published at **[https://supermimi.ai/blog/mimi-vs-guarddog/](https://supermimi.ai/blog/mimi-vs-guarddog/)**.
+
+## Earlier blind evaluation on 500 PyPI packages (`v1.1.2-rc6`)
 
 We froze **v1.1.2-rc6**, [recorded our expectations](evidence/PREREG_E.md)
 before downloading samples and ran one blind evaluation in `guard` mode.
@@ -146,7 +163,7 @@ The planner accepts rc7 and rc8 reports.
 
 ## Scope and limits
 
-- **Input.** Start with files or already unpacked directories. Mimi does not inspect the contents of a wheel or tarball directly.
+- **Input.** `mimi.py` on `main` (`v1.1.2-rc8`) inspects files and unpacked directories. Preview build `v1.2.0-dev.1` ([download & verify](https://supermimi.ai/#start)) adds direct read-only in-memory `.whl`, `.tar.gz`, and `.zip` archive inspection with zero disk extraction.
 - **Verdicts.** `CLEAN` covers only the checks performed. An `ALERT` identifies a pattern. Review the context to judge intent. `ABSTAIN` leaves a question open for review.
 - **Measurements.** The table covers rc6 on Python packages. An rc7 regression check reproduced all 200 benign verdicts and reason categories. We did not rerun the 300 malicious packages on rc7. There is no new blind result for rc8. Agent skills, CI workflows and Git history have regression fixtures only.
 - **Timing.** `Engine` measures analysis time, excluding Python startup. It varies by run.
@@ -169,21 +186,13 @@ jobs:
 
 ## Is it free?
 
-[Explore Mimi A](https://supermimi.ai/mimi/a/) · [Pricing and maintenance](https://supermimi.ai/pricing/)
+[Pricing & perpetual grants](https://supermimi.ai/pricing/) · [Commercial licensing terms](COMMERCIAL_LICENSING.md) · [Docs & Mimi A](https://supermimi.ai/mimi/a/)
 
-For-profit teams can evaluate Mimi internally for up to 30 days. Obtain a
-separate written license before using it in business operations beyond
-evaluation.
+- **Always `$0` for public open source & noncommercial use:** Under Section 3 of [Mimi-NC-1.0](LICENSE) (see [Standing Public Open-Source CI Grant](COMMERCIAL_LICENSING.md)), unmodified Mimi runs free of charge (`$0`) in public CI on any public OSI-licensed open-source repository, as well as personal projects, academic teaching, and independent security research.
+- **30-day private corporate evaluation (`$0`, zero signup):** For-profit teams can evaluate Mimi internally on private repositories for up to 30 days with zero registration or callbacks.
+- **One-time perpetual commercial license (`$128` Solo · `$512` Team up to 50 engineers):** Continued commercial use on private repositories requires a one-time offline signed PDF license covering Mimi `v1.1.x` and `v1.2.x` (never expires, zero per-seat tax, zero phone-home; optional `+$1,024/yr` maintenance for `v1.3.x+` updates).
 
-Noncommercial use is free under [Mimi-NC-1.0](LICENSE). The source is
-available for inspection under that license, which limits commercial use.
-If you share a modified copy for noncommercial use, keep the copyright
-notice and license, describe your changes and identify who made them.
-Pass it on under the same license.
-
-See [commercial licensing](COMMERCIAL_LICENSING.md) for the evaluation
-boundary, reference prices and optional maintenance. The license file
-controls the rights included with this copy.
+If you share a modified copy for noncommercial use under [Mimi-NC-1.0](LICENSE), keep the copyright notice and license, describe your changes, and pass it on under the same license.
 
 ## Report a problem
 
