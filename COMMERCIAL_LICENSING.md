@@ -65,16 +65,24 @@ separate terms.
 
 ## Ordering a commercial grant
 
-Email **meow@supermimi.ai** (or use the direct checkout request on
-https://supermimi.ai/pricing/) with your licensee or organization name,
-intended internal use, tier (Solo 1 engineer, Team up to 50 engineers, or
-Enterprise 50+ engineers), and whether to include maintenance. Leave out
-private code, credentials and scan reports.
+Email **meow@supermimi.ai** (or use the one-click tier selector at
+https://supermimi.ai/#request) with your tier (`Solo $128`, `Team $512`, or
+`Enterprise 50+`) and whether to include optional annual maintenance
+(`+$1,024/yr`). No organization name or project description is required upfront
+for standard internal commercial use. Leave out private code, credentials, and
+scan reports.
 
 Online card and invoice orders are processed via Paddle.com, our Merchant of
 Record. Payment takes place outside Mimi.
 
-After payment clears, the authorized licensor (Guangzhou Gewushu Technology Co., Ltd., operating as Super Mimi under authorization from copyright holder Yunchao Ma) emails the signed PDF commercial license within 2 business days, or refunds the order in full if the requested scope cannot be accepted. Commercial use begins once you receive the signed grant. Paid orders through our Merchant of Record include a 14-day refund window (see https://supermimi.ai/terms/#refunds).
+After payment clears, the authorized licensor (Guangzhou Gewushu Technology
+Co., Ltd., operating as Super Mimi under authorization from copyright holder
+Yunchao Ma) emails the signed PDF commercial license certificate within
+2 business days, issued to the billing name entered at checkout (or any
+licensee entity name you specify), or refunds the order in full if a
+non-standard scope cannot be accepted. Commercial use begins once you receive
+the signed grant. Paid orders through our Merchant of Record include a 14-day
+refund window (see https://supermimi.ai/terms/#refunds).
 
 The [LICENSE](LICENSE) governs noncommercial use and evaluation.
 The signed commercial agreement governs the rights it grants.
