@@ -67,7 +67,7 @@ separate terms.
 
 Email **meow@supermimi.ai** (or use the one-click tier selector at
 https://supermimi.ai/#request) with your tier (`Solo $128`, `Team $512`, or
-`Enterprise 50+`) and whether to include optional annual maintenance
+`Enterprise 51+`) and whether to include optional annual maintenance
 (`+$1,024/yr`). No organization name or project description is required upfront
 for standard internal commercial use. Leave out private code, credentials, and
 scan reports.
